@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="logo.png" alt="点景 DianJing" width="96">
-
-# 点景 DianJing
+<img src="banner.png" alt="点景 DianJing · 一点即景" width="100%">
 
 ### 自托管 VR 全景作品管理与观看平台
 
