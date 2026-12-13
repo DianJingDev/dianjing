@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="logo.png" alt="点景 DianJing" width="96">
+
 # 点景 DianJing
 
 ### 自托管 VR 全景作品管理与观看平台
@@ -7,6 +9,15 @@
 **把全景图变成可分享的沉浸式作品 —— 一个 Python 文件，跑起整套全景平台。**
 
 多场景漫游 · 交互热点 · 背景音乐 · 分享链接 · 观看密码 · 访问统计 · AI 助手
+
+[![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Three.js](https://img.shields.io/badge/Three.js-WebGL-000000?style=flat-square&logo=threedotjs&logoColor=white)](https://threejs.org/)
+[![Photo Sphere Viewer](https://img.shields.io/badge/Photo%20Sphere%20Viewer-360%C2%B0-7C3AED?style=flat-square&logo=webgl&logoColor=white)](https://photo-sphere-viewer.js.org/)
+[![Self-Hosted](https://img.shields.io/badge/Self--Hosted-Single%20File-16A34A?style=flat-square&logo=serverfault&logoColor=white)](#-快速开始)
+[![Zero Database](https://img.shields.io/badge/Database-Zero%20DB-F59E0B?style=flat-square&logo=json&logoColor=white)](#-技术栈)
+[![License](https://img.shields.io/badge/License-Custom-DC2626?style=flat-square&logo=opensourceinitiative&logoColor=white)](#-安全与隐私)
+[![GitHub Stars](https://img.shields.io/github/stars/xiao2940589693-dotcom/dianjing?style=flat-square&logo=github&logoColor=white&color=111827&label=Stars)](https://github.com/xiao2940589693-dotcom/dianjing/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/xiao2940589693-dotcom/dianjing?style=flat-square&logo=github&logoColor=white&color=374151&label=Forks)](https://github.com/xiao2940589693-dotcom/dianjing/forks)
 
 `Python 3 标准库` · `Three.js` · `Photo Sphere Viewer` · `零数据库` · `单机自托管`
 
