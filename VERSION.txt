@@ -1,0 +1,3 @@
+点景 DianJing v0.1
+VR 全景作品管理与观看平台（早期服务器版，公开源码）
+包含：vr_app.py（后端）、index.html（管理门户）、view.html（观看页）、home.html（对外主页）

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>点景 DianJing · 全景作品</title>
+<meta name="description" content="一点即景 —— 一张图，点一下，就是全景。为室内外设计与效果图表现而生的免费全景平台。">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f3f4f6; color: #1f2328; min-height: 100vh; }
+  .banner { position: relative; height: min(440px, 58vw); min-height: 190px; background: linear-gradient(120deg, #07332b, #0E7C66 55%, #12805f); overflow: hidden; }
+  .banner img.bg { width: 100%; height: 100%; object-fit: cover; display: block; animation: kb 16s ease forwards; }
+  @keyframes kb { from { transform: scale(1); } to { transform: scale(1.07); } }
+  .banner .scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.52), rgba(0,0,0,0) 46%); }
+  .stats { position: absolute; left: 0; right: 0; bottom: 0; display: flex; max-width: 1080px; margin: 0 auto; padding: 0 18px 14px; color: #fff; }
+  .stat { flex: 1; padding: 0 10px; }
+  .stat + .stat { border-left: 1px solid rgba(255,255,255,.35); }
+  .stat .lb { font-size: 11.5px; letter-spacing: 3px; opacity: .92; text-align: center; }
+  .stat .vl { font-size: clamp(17px, 3.4vw, 25px); font-weight: 600; text-align: center; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .avatar { width: 112px; height: 112px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 6px 22px rgba(0,0,0,.16); margin: -56px auto 0; position: relative; z-index: 2; background: linear-gradient(135deg,#07332b,#0E7C66); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .who { text-align: center; padding: 12px 16px 0; }
+  .who .nm { font-size: 20px; font-weight: 700; }
+  .who .nm .ph { font-weight: 400; color: #57606a; font-size: 16px; margin-left: 6px; }
+  .contact { display: flex; justify-content: center; gap: 26px; margin-top: 10px; font-size: 14.5px; flex-wrap: wrap; }
+  .contact a, .contact span.c { color: #1f2328; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .contact .ic { font-size: 15px; }
+  .tabs { display: flex; justify-content: center; gap: 34px; margin-top: 20px; padding: 0 12px; overflow-x: auto; }
+  .tab { font-size: 15.5px; color: #57606a; padding: 8px 2px; cursor: pointer; white-space: nowrap; border-bottom: 2.5px solid transparent; }
+  .tab.on { color: #1f2328; font-weight: 700; border-bottom-color: #0E7C66; }
+  .wall { background: #f3f4f6; border-top: 1px solid #e7eaee; margin-top: 2px; }
+  .wallin { max-width: 1200px; margin: 0 auto; padding: 16px 14px 8px; }
+  .search { display: flex; align-items: center; gap: 7px; background: #fff; border: 1px solid #e8ebee; border-radius: 999px; padding: 9px 15px; max-width: 340px; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+  .search input { border: none; outline: none; font-size: 13.5px; flex: 1; background: transparent; color: #1f2328; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 14px; margin-top: 16px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px) { .grid { grid-template-columns: repeat(2, 1fr); } .avatar { width: 92px; height: 92px; margin-top: -46px; } }
+  .card { cursor: pointer; }
+  .card .im { position: relative; border-radius: 12px; overflow: hidden; background: #e3e6ea; box-shadow: 0 2px 12px rgba(20,30,25,.08); }
+  .card { animation: fadeUp .5s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .likebtn { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.94); border: none; box-shadow: 0 2px 9px rgba(0,0,0,.2); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; }
+  .likebtn.liked { background: #ffe9ec; }
+  .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; transition: transform .25s ease; }
+  .card:hover img { transform: scale(1.045); }
+  .card .t { font-size: 13.5px; font-weight: 600; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .d { font-size: 11.5px; color: #8a919c; margin-top: 2px; }
+  .state { text-align: center; color: #8a919c; padding: 56px 20px; font-size: 14px; }
+  footer { text-align: center; color: #9aa3ad; font-size: 12px; padding: 30px 16px 44px; line-height: 1.9; }
+  footer b { color: #57606a; }
+  .fab { position: fixed; right: 14px; bottom: 96px; display: flex; flex-direction: column; gap: 10px; z-index: 5; }
+  .fab a { width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 3px 12px rgba(0,0,0,.16); display: flex; align-items: center; justify-content: center; font-size: 19px; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="banner" id="banner">
+  <div class="scrim"></div>
+  <div class="stats">
+    <div class="stat"><div class="lb">作品数量</div><div class="vl" id="st-works">–</div></div>
+    <div class="stat"><div class="lb">人气</div><div class="vl" id="st-views">–</div></div>
+    <div class="stat"><div class="lb">身份</div><div class="vl" id="st-identity">–</div></div>
+    <div class="stat"><div class="lb">地区</div><div class="vl" id="st-region">–</div></div>
+  </div>
+</div>
+
+<div class="avatar" id="avatar">
+  <svg width="54" height="54" viewBox="0 0 64 64"><defs><linearGradient id="dj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2BD9A9"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient></defs><circle cx="32" cy="32" r="24" fill="none" stroke="url(#dj)" stroke-width="4.5"/><circle cx="32" cy="32" r="7" fill="#fff"/><path d="M47 9 l1.7 4.3 L53 15 l-4.3 1.7 L47 21 l-1.7 -4.3 L41 15 l4.3 -1.7 Z" fill="#FFD166"/></svg>
+</div>
+
+<div class="who">
+  <div class="nm"><span id="pf-name">点景</span><span class="ph" id="pf-namephone"></span></div>
+  <div class="contact">
+    <a id="pf-phone" href="#"><span class="ic">📞</span><span id="pf-phone-t"></span></a>
+    <span class="c" id="pf-wechat"><span class="ic">💬</span><span id="pf-wechat-t"></span></span>
+    <span class="c" id="pf-qr" style="display:none"><span class="ic">🔳</span><span>扫码添加</span></span>
+  </div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="wall">
+  <div class="wallin">
+    <div class="search">🔍<input id="q" type="text" placeholder="请输入搜索关键词"></div>
+    <div class="state" id="state">正在加载作品…</div>
+    <div class="grid" id="grid" style="display:none"></div>
+  </div>
+</div>
+
+<footer>
+  <b>点景 DianJing</b> · 一点即景 —— 一张图，点一下，就是全景<br>
+  为室内外设计与效果图表现而生 · 完全免费 · 没有限制
+</footer>
+
+<div id="qr-modal" style="display:none;position:fixed;inset:0;background:rgba(10,15,13,.72);z-index:20;align-items:center;justify-content:center" >
+  <div style="background:#fff;border-radius:18px;padding:26px 26px 20px;text-align:center;max-width:82vw;box-shadow:0 18px 50px rgba(0,0,0,.35)">
+    <img id="qr-img" alt="微信二维码" style="width:230px;height:230px;object-fit:contain;display:block">
+    <div style="margin-top:14px;font-size:15px;font-weight:700;color:#1f2328">微信扫一扫，添加我为好友</div>
+    <div id="qr-name" style="margin-top:4px;font-size:12.5px;color:#8a919c"></div>
+    <button id="qr-close" style="margin-top:16px;border:1px solid #e2e6ea;background:#f6f8fa;border-radius:999px;padding:7px 26px;font-size:13.5px;cursor:pointer">关闭</button>
+  </div>
+</div>
+
+<div class="fab">
+  <a id="fab-call" href="#" title="打电话">📞</a>
+  <a href="#" id="fab-top" title="回到顶部">↑</a>
+</div>
+
+<script>
+  var onVercel = location.hostname.indexOf('example.com') >= 0;
+  function workLink(id) { return onVercel ? ('/v/' + id) : ('/vr/view.html?w=' + id); }
+  var ALL = [], curGroup = '__all', kw = '';
+  var liked = {};
+  try { liked = JSON.parse(localStorage.getItem('dj_liked') || '{}'); } catch (e) {}
+
+  function render() {
+    var grid = document.getElementById('grid');
+    var st = document.getElementById('state');
+    var list = ALL.filter(function (w) {
+      return (curGroup === '__all' || w.group === curGroup) && (!kw || w.title.indexOf(kw) >= 0);
+    });
+    grid.innerHTML = '';
+    if (!list.length) {
+      grid.style.display = 'none';
+      st.style.display = 'block';
+      st.textContent = ALL.length ? '没有找到匹配的作品' : '暂时还没有展示中的作品';
+      return;
+    }
+    st.style.display = 'none';
+    grid.style.display = 'grid';
+    list.forEach(function (w, i) {
+      var card = document.createElement('div');
+      card.style.animationDelay = (i * 45) + 'ms';
+      card.className = 'card';
+      var im = document.createElement('div');
+      im.className = 'im';
+      var img = document.createElement('img');
+      img.src = '/vr/p/' + w.cover;
+      img.alt = w.title;
+      img.loading = 'lazy';
+      im.appendChild(img);
+      var t = document.createElement('div');
+      t.className = 't';
+      t.textContent = w.title + (w.locked ? ' 🔒' : '');
+      var lb = document.createElement('button');
+      lb.className = 'likebtn' + (liked[w.id] ? ' liked' : '');
+      lb.textContent = liked[w.id] ? '❤️' : '🤍';
+      lb.title = '点赞';
+      var d = document.createElement('div');
+      d.className = 'd';
+      var lk = document.createElement('span');
+      lk.textContent = (w.likes || 0);
+      d.textContent = w.count + ' 个场景 · 👁 人气 ' + (w.views || 0) + ' · ❤️ ';
+      d.appendChild(lk);
+      lb.onclick = function (ev) {
+        ev.stopPropagation();
+        if (liked[w.id]) return;
+        liked[w.id] = 1;
+        try { localStorage.setItem('dj_liked', JSON.stringify(liked)); } catch (e) {}
+        lb.classList.add('liked'); lb.textContent = '❤️';
+        lk.textContent = (parseInt(lk.textContent, 10) || 0) + 1;
+        fetch('/vr/api/work/' + w.id + '/like', { method: 'POST' })
+          .then(function (r) { return r.json(); })
+          .then(function (dd) { if (dd && typeof dd.likes === 'number') lk.textContent = dd.likes; })
+          .catch(function () {});
+      };
+      im.appendChild(lb);
+      card.appendChild(im); card.appendChild(t); card.appendChild(d);
+      card.onclick = function () { location.href = workLink(w.id); };
+      grid.appendChild(card);
+    });
+  }
+
+  function renderTabs() {
+    var tabs = document.getElementById('tabs');
+    tabs.innerHTML = '';
+    var groups = [];
+    ALL.forEach(function (w) { if (w.group && groups.indexOf(w.group) < 0) groups.push(w.group); });
+    var defs = [{ k: '__all', n: '作品展示' }].concat(groups.map(function (g) { return { k: g, n: g }; }));
+    defs.forEach(function (df) {
+      var el = document.createElement('div');
+      el.className = 'tab' + (curGroup === df.k ? ' on' : '');
+      el.textContent = df.n;
+      el.onclick = function () { curGroup = df.k; renderTabs(); render(); };
+      tabs.appendChild(el);
+    });
+  }
+
+  document.getElementById('q').addEventListener('input', function (e) { kw = e.target.value.trim(); render(); });
+  document.getElementById('fab-top').addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  fetch('/vr/api/showcase').then(function (r) { return r.json(); }).then(function (d) {
+    var p = d.profile || {};
+    if (p.name) document.title = p.name + ' · 全景作品';
+    if (d.banner) {
+      var bg = document.createElement('img');
+      bg.className = 'bg';
+      bg.src = '/vr/p/' + d.banner;
+      bg.alt = '';
+      document.getElementById('banner').prepend(bg);
+    }
+    if (p.avatar) {
+      var av = document.getElementById('avatar');
+      av.innerHTML = '';
+      var ai = document.createElement('img');
+      ai.src = '/vr/p/' + p.avatar;
+      ai.alt = p.name || '';
+      av.appendChild(ai);
+    }
+    document.getElementById('st-works').textContent = (d.stats || {}).works != null ? d.stats.works : '–';
+    document.getElementById('st-views').textContent = (d.stats || {}).views != null ? d.stats.views : '–';
+    document.getElementById('st-identity').textContent = p.identity || '–';
+    document.getElementById('st-region').textContent = p.region || '–';
+    document.getElementById('pf-name').textContent = p.name || '点景';
+    if (p.phone) {
+      document.getElementById('pf-namephone').textContent = p.phone;
+      document.getElementById('pf-phone-t').textContent = p.phone;
+      document.getElementById('pf-phone').href = 'tel:' + p.phone;
+      document.getElementById('fab-call').href = 'tel:' + p.phone;
+    } else {
+      document.getElementById('pf-phone').style.display = 'none';
+      document.getElementById('fab-call').style.display = 'none';
+    }
+    if (p.wechatqr) {
+      var qrBtn = document.getElementById('pf-qr');
+      qrBtn.style.display = 'inline-flex';
+      document.getElementById('qr-img').src = '/vr/p/' + p.wechatqr;
+      document.getElementById('qr-name').textContent = (p.name || '') + (p.wechat ? ' · 微信 ' + p.wechat : '');
+      var modal = document.getElementById('qr-modal');
+      qrBtn.onclick = function () { modal.style.display = 'flex'; };
+      document.getElementById('qr-close').onclick = function () { modal.style.display = 'none'; };
+      modal.addEventListener('click', function (e) { if (e.target === modal) modal.style.display = 'none'; });
+    }
+    if (p.wechat) {
+      document.getElementById('pf-wechat-t').textContent = p.wechat;
+      document.getElementById('pf-wechat').onclick = function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(p.wechat);
+        alert('微信号已复制：' + p.wechat);
+      };
+    } else {
+      document.getElementById('pf-wechat').style.display = 'none';
+    }
+    ALL = d.works || [];
+    renderTabs();
+    render();
+  }).catch(function () {
+    document.getElementById('state').textContent = '加载失败，刷新一下再试';
+  });
+</script>
+</body>
+</html>

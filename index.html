@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>点景 DianJing · 全景工作台</title>
+<link rel="stylesheet" href="/vr/lib/psv-core.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 620px at 82% -10%, #251c0e 0%, #0c0a07 56%) fixed; background-color: #0c0a07; color: #ece5d3; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 16px 14px 70px; }
+  header { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; flex-wrap: wrap; }
+  header h1 { font-size: 19px; margin: 0; }
+  .sp { flex: 1; }
+  .btn { border: 1px solid rgba(201,168,106,.4); background: rgba(32,26,16,.9); color: #eee3c2; font-size: 13px; padding: 8px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: linear-gradient(135deg, #e6cd93, #c9a86a); border-color: #c9a86a; color: #241a08; font-weight: 700; }
+  .btn.blue { background: linear-gradient(135deg, #b3924f, #96762f); border-color: #96762f; color: #fff8e7; }
+  .btn.danger { background: rgba(120,30,30,.55); border-color: rgba(255,120,120,.35); }
+  .btn.sm { padding: 6px 11px; font-size: 12px; }
+  .card { background: rgba(24,19,11,.85); border: 1px solid rgba(201,168,106,.22); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; }
+  input[type=text], input[type=password], select { width: 100%; background: rgba(12,9,5,.85); border: 1px solid rgba(201,168,106,.28); color: #fff; border-radius: 10px; padding: 11px 12px; font-size: 14px; outline: none; margin-bottom: 10px; }
+  label.lbl { font-size: 13px; color: #c9b586; display: block; margin-bottom: 6px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chip { border: 1px solid rgba(201,168,106,.35); background: rgba(32,26,16,.85); color: #e6d9b8; font-size: 13px; padding: 7px 13px; border-radius: 999px; cursor: pointer; }
+  .chip.on { background: linear-gradient(135deg, #e6cd93, #c9a86a); border-color: #c9a86a; color: #241a08; font-weight: 700; }
+  .chip .x { margin-left: 6px; opacity: .75; }
+  .work { display: flex; gap: 12px; padding: 12px; align-items: flex-start; }
+  .work img.cover { width: 118px; height: 76px; object-fit: cover; border-radius: 10px; background: #0a0805; flex: none; }
+  .work .info { flex: 1; min-width: 0; }
+  .work .t { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .work .d { font-size: 12px; color: #b3a586; margin: 5px 0 9px; line-height: 1.6; }
+  .work .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .scene { background: rgba(12,9,5,.6); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 8px; position: relative; }
+  .scene img { width: 100%; height: 92px; object-fit: cover; border-radius: 8px; display: block; background: #0a0805; }
+  .scene .badge { position: absolute; top: 12px; right: 12px; background: #2c2110; color: #ffd9a0; font-size: 11px; padding: 3px 8px; border-radius: 6px; }
+  .scene input { margin: 8px 0 6px; padding: 8px 9px; font-size: 13px; }
+  .scene .srow { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .scene .ord { font-size: 12px; color: #b3a586; margin-right: auto; }
+  .addscene { border: 2px dashed rgba(201,168,106,.4); border-radius: 12px; min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #c9b586; font-size: 14px; cursor: pointer; background: rgba(255,255,255,.03); }
+  .addscene .plus { font-size: 34px; line-height: 1; }
+  .empty { text-align: center; color: #b3a586; padding: 30px 10px; font-size: 14px; line-height: 1.8; }
+  .msg { font-size: 13px; color: #ffd9a0; min-height: 18px; margin-top: 8px; }
+  .trashpanel { background: linear-gradient(165deg, rgba(34,27,15,.97), rgba(16,13,7,.98)); color: #ece2c8; border: 1px solid rgba(201,168,106,.35); border-radius: 14px; padding: 18px; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+  .tp-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .tp-title { font-size: 19px; font-weight: 800; }
+  .tp-note { color: #c9a86a; font-size: 12.5px; }
+  .tp-back { margin-left: auto; color: #b3a586; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .tp-filter { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: #d8c491; }
+  .tp-filter input[type=date] { border: 1px solid rgba(201,168,106,.4); border-radius: 8px; padding: 7px 9px; font-size: 13px; color: #ece2c8; background: rgba(12,9,5,.85); width: auto; margin: 0; color-scheme: dark; }
+  .tp-btn { border: 1px solid rgba(201,168,106,.45); background: rgba(32,26,16,.9); color: #eee3c2; border-radius: 999px; padding: 7px 18px; font-size: 13px; cursor: pointer; }
+  .tp-btn.primary { color: #241a08; background: linear-gradient(135deg, #e6cd93, #c9a86a); border-color: #c9a86a; font-weight: 700; }
+  .tp-flex { flex: 1; }
+  .tp-tablewrap { overflow-x: auto; margin-top: 12px; }
+  .tp-table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 13.5px; }
+  .tp-table th { text-align: left; font-weight: 700; color: #f0e3c0; padding: 10px 8px; border-bottom: 1px solid rgba(201,168,106,.3); white-space: nowrap; }
+  .tp-table td { padding: 10px 8px; border-bottom: 1px solid rgba(201,168,106,.14); color: #cfc3a3; vertical-align: middle; white-space: nowrap; }
+  .tp-table td img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; display: block; background: #0a0805; }
+  .tp-act { cursor: pointer; margin-right: 14px; }
+  .tp-act.res { color: #2ea44f; }
+  .tp-act.del { color: #e5534b; }
+  .tp-empty { text-align: center; color: #9c8d6d; padding: 34px 0; font-size: 13.5px; }
+  .loginbrand { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+  .brandlock { display: flex; align-items: center; gap: 11px; }
+  .brandmark { width: 42px; height: 42px; flex: none; }
+  .brandmark.sm { width: 38px; height: 38px; }
+  .brand-en { font-family: Georgia, 'Times New Roman', serif; font-size: 19px; letter-spacing: 5px; color: #ecd9a8; line-height: 1.05; }
+  .brand-cn { font-size: 11px; color: #a68d5f; letter-spacing: 2px; margin-top: 4px; }
+  .pnav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 0 2px 16px; margin-top: -8px; }
+  .pnav .brandmark { width: 92px; height: 92px; }
+  .pnav .brand-en { font-size: 44px; letter-spacing: 11px; }
+  .pnav .brand-cn { font-size: 15px; letter-spacing: 5px; margin-top: 8px; }
+  .pnav-links-zone { flex: 1; display: flex; justify-content: flex-start; min-width: 0; }
+  .pnav-right { flex: 1; display: flex; align-items: center; gap: 12px; justify-content: flex-end; min-width: 0; }
+  @media (min-width: 901px) { .pnav .brandlock { margin-top: -20px; transform: translateY(-40px); } }
+  @media (max-width: 900px) {
+    .wrap { padding-top: 0; padding-bottom: 0; }
+    .pnav { flex-direction: column; gap: 12px; align-items: stretch; padding-top: 0; margin-top: 0; }
+    .pnav .brandlock { align-self: center; }
+    .pnav-links-zone, .pnav-right { justify-content: flex-start; }
+  }
+  .pnav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .pl { color: #c9b586; font-size: 13.5px; cursor: pointer; padding: 4px 2px; }
+  .pl.on { color: #f0dcae; border-bottom: 2px solid #c9a86a; cursor: default; }
+  .pnav-phone { color: #d8c491; font-size: 13px; white-space: nowrap; }
+  .pnav-cta { background: #14100a; border: 1px solid #c9a86a; color: #ecd9a8; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+  .pnav-cta.gold { background: linear-gradient(135deg, #e6cd93, #c9a86a); border-color: #c9a86a; color: #241a08; font-weight: 700; }
+  .phero { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid rgba(201,168,106,.35); box-shadow: 0 24px 60px rgba(0,0,0,.5); height: min(430px, 54vw); }
+  .phero-slide { position: absolute; inset: 0; width: 100%; height: 100% !important; object-fit: cover; opacity: 0; transition: opacity 1.4s ease; }
+  .phero-slide.on { opacity: 1; }
+  .phero img { width: 100%; height: min(430px, 54vw); object-fit: cover; display: block; }
+  .phero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,6,3,.74) 0%, rgba(8,6,3,.34) 46%, rgba(8,6,3,0) 76%), linear-gradient(0deg, rgba(8,6,3,.55), rgba(8,6,3,0) 46%); }
+  .phero-in { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 24px; }
+  .phero-en { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(25px, 5.2vw, 42px); letter-spacing: 3px; color: #f3e3bb; line-height: 1.18; text-shadow: 0 2px 18px rgba(0,0,0,.55); }
+  .phero-cn { font-size: clamp(14px, 2.5vw, 20px); color: #efe6cf; margin-top: 10px; letter-spacing: 2px; }
+  .phero-btns { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+  .pbtn { border-radius: 8px; padding: 11px 20px; font-size: 13.5px; letter-spacing: 1px; cursor: pointer; }
+  .pbtn.gold { background: linear-gradient(135deg, #e6cd93, #c9a86a); border: none; color: #241a08; font-weight: 700; }
+  .pbtn.line { background: rgba(10,8,4,.35); border: 1px solid rgba(240,220,174,.75); color: #f0dcae; }
+  .phero-stats { margin-top: 15px; color: #d9c491; font-size: 12.5px; letter-spacing: 1px; }
+  .pcards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+  @media (max-width: 760px) { .pcards { grid-template-columns: repeat(2, 1fr); } .pnav-phone { display: none; } }
+  .pcard { position: relative; background: linear-gradient(160deg, rgba(48,39,22,.92), rgba(17,14,8,.97)); border: 1px solid rgba(201,168,106,.45); border-radius: 16px; padding: 20px 16px 16px; cursor: pointer; transition: transform .18s, box-shadow .18s, border-color .18s; }
+  .pcard:hover { transform: translateY(-3px); border-color: #e6cd93; box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+  .pcard svg { width: 44px; height: 44px; }
+  .pc-t { font-size: 18.5px; font-weight: 800; color: #f5edd8; margin-top: 13px; }
+  .pc-e { font-size: 10.5px; color: #a68d5f; letter-spacing: .6px; margin-top: 3px; }
+  .pc-d { font-size: 12.5px; color: #bdb096; margin-top: 9px; line-height: 1.6; min-height: 40px; }
+  .pc-arrow { position: absolute; right: 15px; bottom: 12px; color: #e6cd93; font-size: 17px; }
+  .pc-badge { position: absolute; top: 13px; right: 13px; background: #c9a86a; color: #241a08; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+  .pfoot { text-align: center; color: #8a7a52; font-size: 12px; margin-top: 20px; letter-spacing: 1px; line-height: 1.7; }
+  .crow { display: flex; gap: 12px; align-items: flex-start; }
+  .crow .ci { flex: 1; min-width: 0; }
+  .crow .cn { font-weight: 800; font-size: 15.5px; }
+  .crow .cd { color: var(--mut); font-size: 12.5px; margin-top: 3px; line-height: 1.65; word-break: break-all; }
+  .aibanner { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px 18px; border-radius: 16px; cursor: pointer; position: relative; background: linear-gradient(120deg, rgba(64,50,24,.95), rgba(20,16,9,.97)); border: 1px solid rgba(201,168,106,.55); transition: transform .18s, box-shadow .18s, border-color .18s; }
+  .aibanner:hover { transform: translateY(-2px); border-color: #e6cd93; box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+  .aib-ic { font-size: 30px; }
+  .aib-t { font-size: 17px; font-weight: 800; color: #f5edd8; }
+  .aib-d { font-size: 12.5px; color: #bdb096; margin-top: 3px; line-height: 1.6; }
+  .aichat { display: flex; flex-direction: column; gap: 10px; }
+  #ai-msgs { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto; padding: 4px; }
+  .abub { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 14px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+  .abub.me { align-self: flex-end; background: linear-gradient(135deg, #c9a86a, #a37f3f); color: #1d1503; border-bottom-right-radius: 4px; }
+  .abub.ai { align-self: flex-start; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.09); border-bottom-left-radius: 4px; }
+  #ai-msgs .btn { align-self: flex-start; }
+  .aichips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chipbtn { background: rgba(201,168,106,.12); border: 1px solid rgba(201,168,106,.5); color: #ecd9a8; border-radius: 999px; padding: 7px 13px; font-size: 12.5px; cursor: pointer; }
+  .airow { display: flex; gap: 8px; }
+  .airow input { flex: 1; margin: 0; width: auto; }
+  input[type=text]:focus, input[type=password]:focus, select:focus { border-color: #c9a86a !important; }
+  #navfloat { position: fixed; left: 12px; bottom: 16px; z-index: 30; display: none; gap: 8px; }
+  .navbtn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(201,168,106,.55); background: rgba(20,16,9,.92); color: #ecd9a8; font-size: 22px; line-height: 1; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+  .navbtn.off { opacity: .3; pointer-events: none; }
+  .aistage { border: 1px dashed rgba(201,168,106,.45); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: rgba(12,9,5,.5); }
+  .as-drop { border: 2px dashed rgba(201,168,106,.35); border-radius: 12px; padding: 20px 12px; text-align: center; color: #c9b586; cursor: pointer; font-size: 13.5px; line-height: 1.7; }
+  .as-drop.over { border-color: #e6cd93; background: rgba(201,168,106,.1); color: #f0dcae; }
+  .as-plus { font-size: 30px; line-height: 1; }
+  .as-sub { font-size: 12px; color: #9c8d6d; }
+  .as-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+  .as-list:empty { display: none; }
+  .as-item { position: relative; border: 1px solid rgba(201,168,106,.25); border-radius: 10px; overflow: hidden; background: rgba(12,9,5,.6); }
+  .as-item img { width: 100%; height: 64px; object-fit: cover; display: block; }
+  .as-item .an { font-size: 11px; color: #b3a586; padding: 5px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .as-item { cursor: pointer; }
+  .as-badge { position: absolute; top: 4px; left: 4px; font-size: 10px; font-weight: 700; letter-spacing: .5px; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,.55); color: #bdb096; }
+  .as-badge.logo { background: linear-gradient(135deg, #e6cd93, #c9a86a); color: #241a08; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+  .stat-box { background: rgba(255,255,255,.045); border: 1px solid rgba(201,168,106,.3); border-radius: 14px; padding: 14px 10px; text-align: center; }
+  .stat-n { font-size: 22px; font-weight: 800; color: #f0dcae; }
+  .stat-l { font-size: 12px; color: #bdb096; margin-top: 4px; }
+  .stable { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .stable th { text-align: left; color: #bdb096; font-weight: 600; padding: 7px 6px; border-bottom: 1px solid rgba(201,168,106,.25); }
+  .stable td { padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,.06); color: #e9e2cf; }
+  .sec-t { font-weight: 700; color: #e6d9b8; margin-bottom: 10px; }
+  .stwork { display: flex; justify-content: space-between; gap: 10px; padding: 9px 2px; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13.5px; color: #e9e2cf; }
+  .stwork .r { color: #bdb096; }
+  #view-editor { position: fixed; inset: 0; z-index: 70; background: #07080c; display: flex; }
+  #view-editor.hide { display: none; }
+  #ed-stage { position: relative; flex: 1; min-width: 0; }
+  #ed-pano { position: absolute; inset: 0; }
+  #ed-hs { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .ed-dot { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -100%); }
+  .ed-dot .ic { width: 38px; height: 38px; border-radius: 50%; background: rgba(22,24,30,.42); border: 1.6px solid rgba(255,255,255,.95); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 12px rgba(0,0,0,.35); }
+  .ed-dot.sel .ic { background: rgba(255,255,255,.94); color: #2b2b2b; border-color: #fff; }
+  .ed-dot .lb { margin-bottom: 3px; background: rgba(8,12,24,.72); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .hs-card { display: flex; gap: 11px; align-items: center; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 10px 12px; margin-bottom: 9px; }
+  .hs-card.sel { border-color: #f5821f; }
+  .hs-card .icb { width: 42px; height: 42px; flex: none; border-radius: 9px; background: rgba(255,255,255,.06); color: #e9e2cf; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+  .hs-card .inf { flex: 1; min-width: 0; }
+  .hs-card .nm { font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hs-card .tp { font-size: 12px; color: #a99f83; text-align: right; }
+  .hs-card .ops { display: flex; gap: 10px; font-size: 12.5px; margin-top: 3px; }
+  .hs-card .ops a { color: #7fa8e0; cursor: pointer; text-decoration: none; }
+  .hs-card .ops a.del { color: #ff9c9c; }
+  .ph-imgs { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 8px; }
+  .ph-imgs .pi { position: relative; width: 64px; height: 64px; }
+  .ph-imgs .pi img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; display: block; }
+  .ph-imgs .pi button { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: none; background: rgba(0,0,0,.75); color: #fff; font-size: 12px; cursor: pointer; line-height: 1; padding: 0; }
+  .ph-imgs .add { width: 64px; height: 64px; border-radius: 8px; border: 1.5px dashed rgba(201,168,106,.55); background: rgba(255,255,255,.04); color: #f0dcae; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  #ed-cross { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: rgba(255,255,255,.85); font-size: 30px; font-weight: 300; text-shadow: 0 1px 6px rgba(0,0,0,.8); pointer-events: none; z-index: 5; }
+  #ed-top { position: absolute; top: 0; left: 0; right: 0; display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: linear-gradient(180deg, rgba(0,0,0,.55), transparent); z-index: 6; }
+  #ed-title { color: #f0dcae; font-weight: 700; font-size: 15px; }
+  #ed-scname { color: #bdb096; font-size: 13px; }
+  #ed-thumbs { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); overflow-x: auto; background: linear-gradient(0deg, rgba(0,0,0,.6), transparent); z-index: 6; }
+  .ed-th { flex: none; width: 84px; cursor: pointer; text-align: center; }
+  .ed-th img { width: 84px; height: 50px; object-fit: cover; border-radius: 8px; border: 2px solid rgba(255,255,255,.25); display: block; }
+  .ed-th.on img { border-color: #e6cd93; }
+  .ed-th .n { font-size: 11px; color: #dbe6f5; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #ed-rail { width: 148px; flex: none; background: rgba(13,13,20,.92); border-left: 1px solid rgba(201,168,106,.25); display: flex; flex-direction: column; overflow-y: auto; z-index: 7; transition: margin-right .25s ease; }
+  #ed-rail.collapsed { margin-right: -148px; }
+  #ed-rail button { background: none; border: none; border-bottom: 1px solid rgba(255,255,255,.05); color: #d8cfb4; font-size: 14px; padding: 13px 16px; cursor: pointer; display: flex; align-items: center; gap: 9px; text-align: left; }
+  #ed-rail button span { font-size: 13.5px; }
+  #ed-rail button:active, #ed-rail button.on { background: rgba(201,168,106,.16); color: #f0dcae; }
+  #ed-rail button.danger { color: #ff9c9c; }
+  #ed-rail-handle { position: absolute; top: 50%; right: 148px; transform: translateY(-50%); z-index: 9; width: 24px; height: 64px; border-radius: 10px 0 0 10px; background: rgba(13,13,20,.85); border: 1px solid rgba(201,168,106,.35); border-right: none; color: #f0dcae; font-size: 15px; cursor: pointer; transition: right .25s ease; display: flex; align-items: center; justify-content: center; }
+  #ed-rail-handle.collapsed { right: 0; border-radius: 10px 0 0 10px; }
+  #ed-zoom { position: absolute; right: 14px; bottom: 96px; z-index: 8; display: flex; flex-direction: column; gap: 8px; }
+  #ed-zoom button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(10,10,16,.72); color: #fff; font-size: 20px; cursor: pointer; line-height: 1; }
+  #ed-savebar { position: absolute; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 8; display: flex; gap: 10px; align-items: center; }
+  #ed-savebar .pv { background: rgba(10,10,16,.78); border: 1px solid rgba(255,255,255,.35); color: #fff; border-radius: 12px; padding: 11px 18px; font-size: 14px; cursor: pointer; }
+  #ed-save { background: linear-gradient(135deg, #f5821f, #e56a00); border: none; color: #fff; font-weight: 700; border-radius: 12px; padding: 11px 22px; font-size: 14.5px; cursor: pointer; box-shadow: 0 6px 18px rgba(245,130,31,.35); }
+  #ed-save.dirty { animation: hsbob 1.4s ease-in-out infinite; }
+  #ed-loading { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; color: #e9e2cf; font-size: 15px; background: #07080c; letter-spacing: 2px; }
+  #ed-loading.hide { display: none; }
+  .seg { display: flex; gap: 8px; margin: 6px 0 12px; }
+  .seg button { flex: 1; padding: 9px 4px; border-radius: 10px; border: 1px solid rgba(201,168,106,.35); background: rgba(255,255,255,.05); color: #d8cfb4; font-size: 13.5px; cursor: pointer; }
+  .seg button.on { background: rgba(245,130,31,.9); border-color: transparent; color: #fff; font-weight: 700; }
+  .icogrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 6px 0 4px; }
+  .icogrid button { height: 42px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #fff; font-size: 18px; cursor: pointer; }
+  .icogrid button.on { border-color: #f5821f; background: rgba(245,130,31,.25); }
+  #ed-panel-body textarea { width: 100%; background: rgba(255,255,255,.06); border: 1px solid rgba(201,168,106,.35); color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 14.5px; margin: 6px 0 12px; min-height: 74px; resize: vertical; }
+  #ed-panel-body input[type=range] { width: 100%; margin: 4px 0 12px; accent-color: #f5821f; }
+  .ph-pick { display: flex; align-items: center; gap: 10px; width: 100%; background: rgba(255,255,255,.05); border: 1px dashed rgba(201,168,106,.5); color: #e9e2cf; border-radius: 10px; padding: 10px 12px; cursor: pointer; font-size: 14px; margin: 6px 0 12px; text-align: left; }
+  .ph-pick img { width: 56px; height: 34px; object-fit: cover; border-radius: 6px; }
+  #ed-picker { position: fixed; inset: 0; z-index: 95; background: rgba(4,5,9,.66); display: flex; align-items: center; justify-content: center; padding: 18px; }
+  #ed-picker.hide { display: none; }
+  #ed-picker .box { background: #fff; color: #222; border-radius: 14px; width: min(680px, 96vw); max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
+  #ed-picker .hd { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 6px; font-size: 16px; font-weight: 600; }
+  #ed-picker .hd button { background: none; border: none; font-size: 18px; cursor: pointer; color: #888; }
+  #ed-picker .grid { padding: 14px 20px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+  #ed-picker .tile { cursor: pointer; border: 2px solid transparent; border-radius: 10px; overflow: hidden; background: #f4f4f6; text-align: center; }
+  #ed-picker .tile img { width: 100%; height: 76px; object-fit: cover; display: block; }
+  #ed-picker .tile .tn { font-size: 12.5px; padding: 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #ed-picker .tile.on { border-color: #f5821f; }
+  #ed-picker .tile.up { border: 1.5px dashed #f0b27a; background: #fff8f1; color: #e56a00; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 108px; font-size: 13px; gap: 4px; }
+  #ed-picker .tile.up .plus { font-size: 30px; line-height: 1; }
+  #ed-picker .ft { padding: 8px 20px 18px; display: flex; justify-content: center; gap: 12px; }
+  #ed-picker .ft .ok { background: #f5821f; color: #fff; border: none; border-radius: 10px; padding: 11px 44px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  #ed-picker .ft .ok:disabled { opacity: .45; cursor: default; }
+  #ed-picker .ft .no { background: #eee; color: #444; border: none; border-radius: 10px; padding: 11px 26px; font-size: 15px; cursor: pointer; }
+  #ed-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(370px, 94vw); background: rgba(15,15,23,.66); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border-left: 1px solid rgba(201,168,106,.35); z-index: 80; display: flex; flex-direction: column; box-shadow: -18px 0 44px rgba(0,0,0,.5); }
+  #ed-panel.hide { display: none; }
+  #ed-panel-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,.08); color: #f0dcae; font-weight: 700; }
+  #ed-panel-body { padding: 16px; overflow-y: auto; color: #e9e2cf; font-size: 14px; line-height: 1.65; }
+  #ed-panel-body .prow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 2px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  #ed-panel-body input[type=text], #ed-panel-body input[type=password], #ed-panel-body select { width: 100%; background: rgba(255,255,255,.06); border: 1px solid rgba(201,168,106,.35); color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 14.5px; margin: 6px 0 12px; }
+  @media (max-width: 720px) {
+    #view-editor { flex-direction: column; }
+    #ed-rail { width: 100%; flex-direction: row; overflow-x: auto; overflow-y: hidden; border-left: none; border-top: 1px solid rgba(201,168,106,.25); transition: margin-bottom .25s ease; }
+    #ed-rail.collapsed { margin-right: 0; margin-bottom: -58px; }
+    #ed-rail button { flex: none; border-bottom: none; border-right: 1px solid rgba(255,255,255,.05); padding: 10px 12px; }
+    #ed-rail-handle { top: auto; bottom: 58px; right: 10px; transform: none; width: 44px; height: 24px; border-radius: 10px 10px 0 0; border: 1px solid rgba(201,168,106,.35); border-bottom: none; }
+    #ed-rail-handle.collapsed { right: 10px; bottom: 0; }
+    #ed-zoom { bottom: 150px; }
+  }
+  .vbtn { display: inline-block; background: rgba(201,168,106,.18); border: 1px solid rgba(201,168,106,.45); color: #f0dcae; font-size: 12.5px; padding: 5px 11px; border-radius: 999px; text-decoration: none; cursor: pointer; white-space: nowrap; margin-left: 6px; }
+  .as-item .ax { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; border: none; background: rgba(0,0,0,.65); color: #fff; font-size: 12px; cursor: pointer; line-height: 1; padding: 0; }
+  .as-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  #ai-stage-title { margin: 0; }
+  .aistage input[type=text] { margin-bottom: 0; }
+  .as-logorow { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .as-logorow img { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; background: rgba(255,255,255,.08); border: 1px solid rgba(201,168,106,.3); }
+  .hide { display: none !important; }
+  .vin { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
+  .footbar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(10,8,4,.94); border-top: 1px solid rgba(201,168,106,.25); padding: 10px 14px; display: flex; gap: 10px; justify-content: flex-end; backdrop-filter: blur(10px); z-index: 20; }
+  #login { max-width: 360px; margin: 12vh auto 0; }
+  .work { position: relative; }
+  .work.batchsel { outline: 2px solid #c9a86a; outline-offset: -2px; }
+  .selchip { position: absolute; left: 8px; top: 8px; width: 30px; height: 30px; border-radius: 9px; border: 2px solid rgba(240,220,174,.85); background: rgba(10,8,5,.55); color: #f0dcae; font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 3; }
+  .selchip.on { background: #c9a86a; color: #171208; }
+  #batchbar { flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(201,168,106,.45); border-radius: 12px; background: rgba(201,168,106,.08); }
+  #batchbar .cnt { font-weight: 700; color: #f0dcae; margin-right: 4px; }
+  .tp-table td.ck, .tp-table th.ck { width: 36px; text-align: center; }
+  .tp-ck { width: 19px; height: 19px; accent-color: #c9a86a; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="navfloat"><button class="navbtn" id="nav-back" title="上一级">‹</button><button class="navbtn" id="nav-fwd" title="下一级">›</button></div>
+
+  <!-- 登录 -->
+  <div id="login" class="card hide">
+    <div class="loginbrand">
+      <svg class="brandmark sm" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="goldg" x1="0" y1="0" x2="64" y2="64"><stop offset="0" stop-color="#f0dcae"/><stop offset="1" stop-color="#b98e4e"/></linearGradient></defs><circle cx="32" cy="32" r="21" stroke="url(#goldg)" stroke-width="3"/><ellipse cx="32" cy="32" rx="29" ry="10.5" stroke="url(#goldg)" stroke-width="2" opacity=".65"/><circle cx="32" cy="32" r="6.5" fill="url(#goldg)"/><path d="M47 5 L49 10 L54 12 L49 14 L47 19 L45 14 L40 12 L45 10 Z" fill="#f0dcae"/></svg>
+      <div><div class="brand-en">DIANJING</div><div class="brand-cn">点景 · 一点即景</div></div>
+    </div>
+    <h2>🔐 管理员登录</h2>
+    <input type="password" id="pw" placeholder="输入管理密码" autocomplete="current-password">
+    <button class="btn blue" id="dologin" style="width:100%">登录</button>
+    <div class="msg" id="loginmsg"></div>
+  </div>
+
+  <!-- 作品管理 -->
+  <div id="view-list" class="hide">
+    <header>
+      <h1>点景 · 全景管理</h1>
+      <div class="sp"></div>
+      <button class="btn primary" id="go-create">＋ 合成新作品</button>
+      <button class="btn" id="go-trash">🗑️ 垃圾箱</button>
+      <button class="btn" id="go-batch">☑️ 批量删除</button>
+      <button class="btn" id="logout">退出</button>
+    </header>
+    <div class="chips" id="chips"></div>
+    <input type="text" id="search" placeholder="🔍 搜作品名称">
+    <div id="batchbar" style="display:none">
+      <span class="cnt" id="batch-cnt">已选 0 个</span>
+      <button class="btn sm" id="batch-all">全选</button>
+      <button class="btn sm" id="batch-none">取消全选</button>
+      <button class="btn sm danger" id="batch-del">🗑️ 删除选中</button>
+      <button class="btn sm" id="batch-exit">退出批量</button>
+    </div>
+    <div id="works"></div>
+    <div class="empty hide" id="list-empty">这个分组还没有作品，点右上角「合成新作品」开始。</div>
+  </div>
+
+  <!-- 全景合成 -->
+  <div id="view-create" class="hide">
+    <header>
+      <button class="btn" id="create-back">← 返回</button>
+      <h1>全景合成</h1>
+      <div class="sp"></div>
+      <button class="btn" id="create-cancel">取消</button>
+      <button class="btn primary" id="create-save">保存作品</button>
+    </header>
+    <div class="card">
+      <h2>填写作品信息</h2>
+      <label class="lbl">* 作品名称</label>
+      <input type="text" id="c-title" placeholder="请输入作品名称">
+      <label class="lbl">* 作品分组</label>
+      <select id="c-group"></select>
+      <button class="btn sm" id="c-client-toggle" type="button" style="margin-top:12px">＋ 添加客户信息</button>
+      <div id="c-client" class="hide">
+        <label class="lbl">客户姓名</label>
+        <input type="text" id="c-client-name" placeholder="如：张先生">
+        <label class="lbl">联系方式</label>
+        <input type="text" id="c-client-contact" placeholder="手机号 / 微信号">
+        <label class="lbl">备注</label>
+        <input type="text" id="c-client-note" placeholder="可选，如：已付定金">
+      </div>
+      <label class="lbl">作品 Logo（会显示在观看页左上角，可不传）</label>
+      <div>
+        <button class="btn sm" id="c-logo-btn" type="button">🖼️ 选择 Logo</button>
+        <img id="c-logo-preview" class="hide" alt="" style="height:34px;max-width:120px;object-fit:contain;vertical-align:middle;margin-left:8px;background:rgba(255,255,255,.92);border-radius:6px;padding:2px">
+        <span id="c-logo-name" style="color:#93a7c4;font-size:12px;margin-left:6px"></span>
+      </div>
+      <input type="file" id="c-logo-file" accept="image/png,image/jpeg,image/webp" class="vin">
+    </div>
+    <div class="card">
+      <h2>添加场景 <span style="color:#93a7c4;font-size:12px">场景数：<span id="c-count">0</span>/20</span></h2>
+      <div class="scenes" id="c-scenes">
+        <div class="addscene" id="c-add"><div class="plus">＋</div><div>添加 2:1 全景图</div></div>
+      </div>
+      <div class="msg" id="c-msg"></div>
+    </div>
+    <input type="file" id="c-file" accept="image/jpeg,image/png,image/webp" multiple class="vin">
+    <input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp" class="vin">
+  </div>
+
+  <!-- 场景编辑 -->
+  <div id="view-edit" class="hide">
+    <header>
+      <button class="btn" id="edit-back">← 返回</button>
+      <h1 id="e-title">场景编辑</h1>
+      <div class="sp"></div>
+      <span style="font-size:12px;color:#93a7c4">场景和排序改完自动保存</span>
+    </header>
+    <div class="card">
+      <div class="scenes" id="e-scenes"></div>
+      <div class="msg" id="e-msg"></div>
+    </div>
+    <div class="footbar">
+      <button class="btn primary" id="edit-done">完成</button>
+    </div>
+    <input type="file" id="e-file" accept="image/jpeg,image/png,image/webp" multiple class="vin">
+    <input type="file" id="e-replace-file" accept="image/jpeg,image/png,image/webp" class="vin">
+  </div>
+
+</div>
+
+  <!-- 门户首页 -->
+  <div id="view-home" class="hide">
+    <div class="pnav">
+      <div class="pnav-links-zone">
+      <div class="pnav-links">
+        <span class="pl on">首页</span>
+        <span class="pl" id="pn-works">全景管理</span>
+        <span class="pl" id="pn-profile">主页管理</span>
+        <span class="pl" id="pn-contacts">联系管理</span>
+      </div>
+      </div>
+      <div class="brandlock"><svg class="brandmark" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="21" stroke="#e6cd93" stroke-width="3"/><ellipse cx="32" cy="32" rx="29" ry="10.5" stroke="#e6cd93" stroke-width="2" opacity=".65"/><circle cx="32" cy="32" r="6.5" fill="url(#goldg)"/><path d="M47 5 L49 10 L54 12 L49 14 L47 19 L45 14 L40 12 L45 10 Z" fill="#f0dcae"/></svg>
+        <div><div class="brand-en">DIANJING</div><div class="brand-cn">点景 · 一点即景</div></div>
+      </div>
+      <div class="pnav-right">
+      <span class="pnav-phone" id="pn-phone"></span>
+      <button class="pnav-cta gold" id="pn-share">📤 一键分享客户</button>
+      <button class="pnav-cta" id="pn-view">分享客户微官网</button>
+      </div>
+    </div>
+    <div class="phero">
+      <img class="phero-slide on" src="/vr/hero-luxury.jpg" alt="">
+      <img class="phero-slide" src="/vr/hero-luxury-2.jpg" alt="" loading="lazy">
+      <img class="phero-slide" src="/vr/hero-luxury-3.jpg" alt="" loading="lazy">
+      <div class="phero-shade"></div>
+      <div class="phero-in">
+        <div class="phero-en">ONE CLICK,<br>ONE PANORAMA</div>
+        <div class="phero-cn">一点即景 · 用一张图，定义一个空间</div>
+        <div class="phero-btns">
+          <button class="pbtn gold" id="ph-go-works">进入全景管理</button>
+          <button class="pbtn line" id="ph-go-create">＋ 合成新作品</button>
+        </div>
+        <div class="phero-stats" id="ph-stats"></div>
+      </div>
+    </div>
+    <div class="pcards">
+      <div class="pcard" id="pc-works">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#d9bc7a" stroke-width="2.2"><circle cx="24" cy="24" r="12"/><ellipse cx="24" cy="24" rx="20" ry="7.5"/><circle cx="24" cy="24" r="2.6" fill="#d9bc7a" stroke="none"/></svg>
+        <div class="pc-t">全景管理</div><div class="pc-e">Panorama Management</div>
+        <div class="pc-d">合成、编辑与分享全景作品，密码、Logo、分组都在这里。</div>
+        <div class="pc-arrow">→</div>
+      </div>
+      <div class="pcard" id="pc-profile">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#d9bc7a" stroke-width="2.2"><rect x="7" y="10" width="34" height="27" rx="3"/><path d="M7 17h34"/><circle cx="11.5" cy="13.5" r=".8" fill="#d9bc7a"/><path d="M13 31 L20 23.5 L27 31"/><path d="M31 24h6M31 29h6"/></svg>
+        <div class="pc-t">主页管理</div><div class="pc-e">Homepage Management</div>
+        <div class="pc-d">对外主页的品牌资料：名称、电话、微信、头像、横幅、二维码。</div>
+        <div class="pc-arrow">→</div>
+      </div>
+      <div class="pcard" id="pc-trash">
+        <span class="pc-badge hide" id="pc-trash-n"></span>
+        <svg viewBox="0 0 48 48" fill="none" stroke="#d9bc7a" stroke-width="2.2"><path d="M13 15h22M19 15v-3.5h10V15M15.5 15l1.8 23h13.4l1.8-23"/><path d="M21 22v9M27 22v9"/><path d="M20.5 33.5c2.5 1.6 4.5-1.8 7 0"/></svg>
+        <div class="pc-t">垃圾箱</div><div class="pc-e">Trash</div>
+        <div class="pc-d">删掉的作品先放这里，保留 30 天，随时能恢复。</div>
+        <div class="pc-arrow">→</div>
+      </div>
+      <div class="pcard" id="pc-contacts">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#d9bc7a" stroke-width="2.2"><rect x="11" y="8" width="26" height="32" rx="3"/><path d="M16 8v32"/><circle cx="27" cy="20" r="4"/><path d="M20.5 33c1.2-3.8 3.8-5.5 6.5-5.5s5.3 1.7 6.5 5.5"/></svg>
+        <div class="pc-t">联系管理</div><div class="pc-e">Contact Management</div>
+        <div class="pc-d">每个作品的客户姓名、联系方式与备注，自动汇总成通讯录。</div>
+        <div class="pc-arrow">→</div>
+      </div>
+    </div>
+    <div class="aibanner" id="pc-ai">
+      <div class="aib-ic">🤖</div>
+      <div class="aib-tx"><div class="aib-t">AI 智能管家</div><div class="aib-d">说句话就能改主页资料、给作品设密码、查客户；选一张图一键合成，直接出反馈链接。</div></div>
+      <div class="pc-arrow">→</div>
+    </div>
+    <div class="aibanner" id="pc-stats">
+      <div class="aib-ic">📊</div>
+      <div class="aib-tx"><div class="aib-t">近七天数据</div><div class="aib-d">客户访问次数、停留时长、点赞——看谁认真看了你的方案。</div></div>
+      <div class="pc-arrow">→</div>
+    </div>
+    <div class="pfoot">点景 DianJing · 一点即景 —— 一张图，点一下，就是全景 · 完全免费，没有限制</div>
+  </div>
+
+  <!-- 近七天数据 -->
+  <div id="view-stats" class="hide">
+    <header>
+      <button class="btn" id="stats-back">← 返回</button>
+      <h1>📊 近七天数据</h1>
+    </header>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-n" id="st-views">–</div><div class="stat-l">访问次数</div></div>
+      <div class="stat-box"><div class="stat-n" id="st-visitors">–</div><div class="stat-l">访客数（去重）</div></div>
+      <div class="stat-box"><div class="stat-n" id="st-stay">–</div><div class="stat-l">总停留时长</div></div>
+      <div class="stat-box"><div class="stat-n" id="st-avg">–</div><div class="stat-l">平均每次停留</div></div>
+      <div class="stat-box"><div class="stat-n" id="st-likes">–</div><div class="stat-l">点赞</div></div>
+    </div>
+    <div class="card">
+      <div class="sec-t">每日明细</div>
+      <table class="stable"><thead><tr><th>日期</th><th>访问</th><th>访客</th><th>总停留</th><th>平均停留</th><th>点赞</th></tr></thead><tbody id="st-days"></tbody></table>
+      <div class="sec-t" style="margin-top:18px">浏览记录（最近 60 次访问）</div>
+      <div id="st-visits"></div>
+      <div class="sec-t" style="margin-top:18px">作品排行（近七天）</div>
+      <div id="st-works"></div>
+      <div class="msg">访问与停留从本功能上线后开始记录；停留时长为客户打开全景页的累计时间。</div>
+    </div>
+  </div>
+
+  <!-- 全屏场景编辑器 -->
+  <div id="view-editor" class="hide">
+    <div id="ed-stage">
+      <div id="ed-pano"></div>
+      <div id="ed-loading">全景加载中…</div>
+      <div id="ed-hs"></div>
+      <div id="ed-cross">+</div>
+      <div id="ed-top">
+        <button class="btn sm" id="ed-back">‹ 返回</button>
+        <span id="ed-title"></span>
+        <span id="ed-scname"></span>
+      </div>
+      <div id="ed-zoom"><button id="ed-zin" title="放大">＋</button><button id="ed-zout" title="缩小">－</button></div>
+      <div id="ed-savebar"><button class="pv" id="ed-preview">预览</button><button id="ed-save">保存</button></div>
+      <div id="ed-thumbs"></div>
+    </div>
+    <button id="ed-rail-handle" title="收起/展开工具栏">»</button>
+    <div id="ed-rail">
+      <button data-rail="hotspots">🎯<span>热点编辑</span></button>
+      <button data-rail="music">🎵<span>背景音乐</span></button>
+      <button data-rail="xlink">⏰<span>限时链接</span></button>
+      <button data-rail="scenes">🖼<span>场景管理</span></button>
+      <button data-rail="rename">✏️<span>改名</span></button>
+      <button data-rail="group">🗂<span>换分组</span></button>
+      <button data-rail="client">👤<span>客户信息</span></button>
+      <button data-rail="showcase">🏠<span id="ed-show-lb">主页展示</span></button>
+      <button data-rail="password">🔒<span>观看密码</span></button>
+      <button data-rail="del" class="danger">🗑<span>删除作品</span></button>
+    </div>
+    <div id="ed-panel" class="hide">
+      <div id="ed-panel-head"><span id="ed-panel-title"></span><button class="btn sm" id="ed-panel-x">✕ 关闭</button></div>
+      <div id="ed-panel-body"></div>
+    </div>
+    <div id="ed-picker" class="hide">
+      <div class="box">
+        <div class="hd"><span>选择关联场景</span><button id="ed-picker-x">✕</button></div>
+        <div id="ed-picker-filter" style="padding:2px 20px 0"></div>
+        <div class="grid" id="ed-picker-grid"></div>
+        <div class="ft"><button class="no" id="ed-picker-no">取消</button><button class="ok" id="ed-picker-ok" disabled>确定</button></div>
+      </div>
+      <input type="file" id="ed-picker-file" accept="image/*" class="vin">
+    </div>
+  </div>
+
+  <!-- 客户信息编辑 -->
+  <div id="view-client" class="hide">
+    <header>
+      <button class="btn" id="cl-back">← 返回</button>
+      <h1>👤 客户信息</h1>
+    </header>
+    <div class="card">
+      <div id="cl-work" style="font-weight:700;margin-bottom:12px;color:#e6d9b8"></div>
+      <label class="lbl">客户姓名</label>
+      <input type="text" id="cl-name" placeholder="如：张三">
+      <label class="lbl">联系方式（手机号 / 微信号）</label>
+      <input type="text" id="cl-contact" placeholder="如：13800000000">
+      <label class="lbl">备注</label>
+      <input type="text" id="cl-note" placeholder="可留空">
+      <label class="lbl">作品 Logo（会显示在客户观看页）</label>
+      <div class="as-logorow">
+        <img id="cl-logo-prev" class="hide" alt="">
+        <button class="btn sm" id="cl-logo-pick" type="button">🖼️ 上传 / 更换 Logo</button>
+        <button class="btn sm danger hide" id="cl-logo-del" type="button">删除 Logo</button>
+        <input type="file" id="cl-logo-file" accept="image/*" class="vin">
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn primary" id="cl-save" style="width:100%">保存客户信息</button>
+      <div class="msg" id="cl-msg"></div>
+    </div>
+  </div>
+
+  <!-- AI 管家 -->
+  <div id="view-ai" class="hide">
+    <header>
+      <button class="btn" id="ai-back">← 返回</button>
+      <h1>🤖 AI 智能管家</h1>
+    </header>
+    <div class="card aichat">
+      <div id="ai-msgs"></div>
+      <div class="aichips">
+        <button class="chipbtn" id="ai-chip-compose">⚡ 一键合成</button>
+        <button class="chipbtn" id="ai-chip-stats">📊 我的数据</button>
+        <button class="chipbtn" id="ai-chip-link">🔗 拿反馈链接</button>
+        <button class="chipbtn" id="ai-chip-clients">👤 客户名单</button>
+      </div>
+      <div id="ai-stage" class="aistage hide">
+        <div class="as-drop" id="ai-drop">
+          <div class="as-plus">＋</div>
+          <div>把全景图拖到这里，或点这里选图（可以多选）</div>
+          <div class="as-sub">选好的图先在下面排队，确认没问题再点开始合成</div>
+        </div>
+        <div class="as-list" id="ai-stage-list"></div>
+        <div class="as-row">
+          <button class="btn primary" id="ai-stage-go">✅ 开始合成</button>
+          <button class="btn" id="ai-stage-cancel">收起</button>
+        </div>
+      </div>
+      <div class="airow">
+        <input type="text" id="ai-input" placeholder="吩咐管家：把电话改成 138… / 给「22」设个密码">
+        <button class="btn blue" id="ai-send">发送</button>
+      </div>
+      <input type="file" id="ai-file" accept="image/*" multiple class="vin">
+      <div class="msg" id="ai-msg"></div>
+    </div>
+  </div>
+
+  <!-- 联系管理 -->
+  <div id="view-contacts" class="hide">
+    <header>
+      <button class="btn" id="contacts-back">← 返回</button>
+      <h1>👥 联系管理</h1>
+    </header>
+    <input type="text" id="contacts-q" placeholder="🔍 搜客户姓名 / 联系方式 / 作品名">
+    <div id="contacts-list"></div>
+    <div class="empty hide" id="contacts-empty">还没有客户信息。在作品的「更多 → 客户信息」里填上，这里会自动汇总。</div>
+  </div>
+
+  <!-- 垃圾箱 -->
+  <div id="view-trash" class="hide">
+    <div class="trashpanel">
+      <div class="tp-head">
+        <span class="tp-title">回收站</span>
+        <span class="tp-note">删除作品将在回收站保留 30 天，过期自动彻底删除</span>
+        <span class="tp-back" id="trash-back">返回作品管理 ›</span>
+      </div>
+      <div class="tp-filter">
+        <span>删除时间：</span>
+        <input type="date" id="trash-from">
+        <span>至</span>
+        <input type="date" id="trash-to">
+        <button class="tp-btn primary" id="trash-search">搜索</button>
+        <span class="tp-flex"></span>
+        <button class="tp-btn" id="trash-batch-res">♻️ 批量恢复</button>
+        <button class="tp-btn" id="trash-batch-del">🗑️ 批量彻底删除</button>
+        <button class="tp-btn" id="trash-clear">清空回收站</button>
+      </div>
+      <div class="tp-tablewrap">
+        <table class="tp-table">
+          <thead><tr><th class="ck"><input type="checkbox" class="tp-ck" id="trash-ckall"></th><th>预览图</th><th>作品名称</th><th>作品分组</th><th>删除时间</th><th>失效时间</th><th>操作</th></tr></thead>
+          <tbody id="trash-tbody"></tbody>
+        </table>
+        <div class="tp-empty hide" id="trash-empty">回收站是空的。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主页设置 -->
+  <div id="view-profile" class="hide">
+    <header>
+      <button class="btn" id="pf-back">← 返回</button>
+      <h1>🏠 主页设置</h1>
+    </header>
+    <div class="card" style="display:block">
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <img id="pf-avatar-prev" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover;background:#22314f">
+        <div>
+          <button class="btn sm" id="pf-avatar-btn">上传头像</button>
+          <div style="color:#93a7c4;font-size:12px;margin-top:6px">建议正方形照片，会自动裁圆</div>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <img id="pf-banner-prev" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:10px;background:#22314f">
+        <button class="btn sm" id="pf-banner-btn" style="margin-top:8px">上传横幅大图</button>
+        <div style="color:#93a7c4;font-size:12px;margin-top:6px">不传就用第一个展示作品的全景图当横幅</div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <img id="pf-qr-prev" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px;background:#22314f">
+        <div>
+          <button class="btn sm" id="pf-qr-btn">上传微信二维码</button>
+          <div style="color:#93a7c4;font-size:12px;margin-top:6px">客户在主页点二维码图标就能扫码加你微信</div>
+        </div>
+      </div>
+      <input type="file" id="pf-avatar-file" accept="image/*" class="vin">
+      <input type="file" id="pf-qr-file" accept="image/*" class="vin">
+      <input type="file" id="pf-banner-file" accept="image/*" class="vin">
+      <div style="margin-top:16px;display:grid;gap:10px">
+        <label>名称 <input type="text" id="pf-name"></label>
+        <label>电话 <input type="text" id="pf-phone"></label>
+        <label>微信 <input type="text" id="pf-wechat"></label>
+        <label>身份 <input type="text" id="pf-identity" placeholder="如：效果图公司 / 室内设计师"></label>
+        <label>地区 <input type="text" id="pf-region" placeholder="如：安徽省"></label>
+      </div>
+      <button class="btn primary" id="pf-save" style="margin-top:16px">保存资料</button>
+    </div>
+  </div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let state = { groups: [], works: [] };
+  let curGroup = 'all', curWork = null, staged = [], replaceTarget = null, logoFile = null, logoTargetWork = null;
+  let batchMode = false, batchSel = new Set(), curListIds = [];
+
+  function groupName(gid) { const g = state.groups.find(g => g.id === gid); return g ? g.name : '默认分组'; }
+  function shareLink(w) { return 'https://example.com/v/' + w.id; }
+  function projLink(w) { return '/vr/view.html?w=' + w.id; }
+  function workCover(w) { return w.scenes.length ? '/vr/p/' + w.scenes[0].file : ''; }
+
+  async function api(path, opts) {
+    const r = await fetch(path, Object.assign({ credentials: 'same-origin' }, opts || {}));
+    if (r.status === 401) { showView('login'); throw new Error('unauthorized'); }
+    return r;
+  }
+  async function apiJson(path, body) {
+    const r = await api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || '操作失败');
+    return d;
+  }
+  let navHist = [], navPos = -1, navLock = false;
+  function showView(v) {
+    ['login', 'view-home', 'view-list', 'view-create', 'view-edit', 'view-trash', 'view-profile', 'view-contacts', 'view-ai', 'view-client', 'view-stats', 'view-editor'].forEach(id => $(id).classList.add('hide'));
+    $(v === 'login' ? 'login' : v).classList.remove('hide');
+    if (!navLock && v !== 'login' && navHist[navPos] !== v) {
+      navHist = navHist.slice(0, navPos + 1);
+      navHist.push(v); navPos = navHist.length - 1;
+      try { history.pushState({ i: navPos }, ''); } catch (e) {}
+    }
+    navBtns();
+  }
+  function navBtns() {
+    const nf = $('navfloat');
+    if (!nf) return;
+    nf.style.display = (navHist.length > 1 && navHist[navPos] !== 'login') ? 'flex' : 'none';
+    $('nav-back').classList.toggle('off', navPos <= 0);
+    $('nav-fwd').classList.toggle('off', navPos >= navHist.length - 1);
+  }
+  async function navGoTo(i) {
+    navPos = i;
+    const v = navHist[navPos];
+    const fn = { 'view-home': enterHome, 'view-list': enterList, 'view-trash': enterTrash, 'view-profile': enterProfile, 'view-contacts': enterContacts, 'view-ai': enterAI, 'view-stats': enterStats }[v];
+    navLock = true;
+    try { if (fn) await fn(); else showView(v); }
+    finally { navLock = false; navBtns(); }
+  }
+  function navGo(delta) {
+    const np = navPos + delta;
+    if (np < 0 || np >= navHist.length) return;
+    history.go(delta);
+  }
+  try { history.replaceState({ i: -1 }, ''); } catch (e) {}
+  window.addEventListener('popstate', e => {
+    const i = e.state && typeof e.state.i === 'number' ? e.state.i : null;
+    if (i === null) return;
+    if (i === -1) { try { history.pushState({ i: navPos }, ''); } catch (err) {} return; }
+    if (i !== navPos && i >= 0 && i < navHist.length) navGoTo(i);
+  });
+  function goBack() { navGo(-1); }
+  async function loadState() {
+    const r = await api('/vr/api/state');
+    state = await r.json();
+  }
+  async function enterList() { await loadState(); showView('view-list'); renderChips(); renderWorks(); }
+
+  // ---------- 作品管理 ----------
+  function renderChips() {
+    const c = $('chips'); c.innerHTML = '';
+    const mk = (gid, label) => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (curGroup === gid ? ' on' : '');
+      b.textContent = label;
+      b.onclick = () => { curGroup = gid; renderChips(); renderWorks(); };
+      c.appendChild(b);
+      return b;
+    };
+    mk('all', '全部');
+    state.groups.forEach(g => {
+      const n = state.works.filter(w => w.group === g.id).length;
+      const b = mk(g.id, g.name + '（' + n + '）');
+      if (g.id !== 'default') {
+        const x = document.createElement('span');
+        x.className = 'x'; x.textContent = '✕';
+        x.onclick = async e => {
+          e.stopPropagation();
+          if (!confirm('删除分组「' + g.name + '」？里面的作品会移到默认分组。')) return;
+          await apiJson('/vr/api/group/delete', { id: g.id });
+          if (curGroup === g.id) curGroup = 'all';
+          enterList();
+        };
+        b.appendChild(x);
+      }
+    });
+    const add = document.createElement('button');
+    add.className = 'chip'; add.textContent = '＋ 创建分组';
+    add.onclick = async () => {
+      const name = prompt('新分组名称：');
+      if (name && name.trim()) { await apiJson('/vr/api/group/create', { name: name.trim() }); enterList(); }
+    };
+    c.appendChild(add);
+  }
+
+  function renderWorks() {
+    const kw = $('search').value.trim();
+    const tn = state.works.filter(w => w.trashed).length;
+    $('go-trash').textContent = '🗑️ 垃圾箱' + (tn ? '（' + tn + '）' : '');
+    const list = state.works.filter(w => !w.trashed &&
+      (curGroup === 'all' || w.group === curGroup) && (!kw || w.title.includes(kw)));
+    const box = $('works'); box.innerHTML = '';
+    $('list-empty').classList.toggle('hide', list.length > 0);
+    curListIds = list.map(w => w.id);
+    list.forEach(w => {
+      const card = document.createElement('div');
+      card.className = 'card work';
+      const img = document.createElement('img');
+      img.className = 'cover'; img.src = workCover(w); img.alt = '';
+      img.style.cursor = 'pointer'; img.title = '点击打开观看';
+      img.onclick = () => { if (batchMode) { toggleBatch(w.id); } else { location.href = projLink(w); } };
+      const info = document.createElement('div'); info.className = 'info';
+      const t = document.createElement('div'); t.className = 't'; t.textContent = w.title;
+      const d = document.createElement('div'); d.className = 'd';
+      d.textContent = '分组：' + groupName(w.group) + ' · 时间：' + w.created + ' · ' + w.scenes.length + ' 个场景' + (w.view_pw ? ' · 🔒 已设观看密码' : '') + (w.logo ? ' · 🖼️ 有Logo' : '');
+      const row = document.createElement('div'); row.className = 'row';
+      const bShare = document.createElement('button');
+      bShare.className = 'btn sm blue'; bShare.textContent = '🔗 分享';
+      bShare.onclick = async () => {
+        try { await navigator.clipboard.writeText(shareLink(w)); bShare.textContent = '✅ 已复制'; }
+        catch (e) { prompt('复制这条分享链接：', shareLink(w)); }
+        setTimeout(() => bShare.textContent = '🔗 分享', 1600);
+      };
+      const bEdit = document.createElement('button');
+      bEdit.className = 'btn sm'; bEdit.textContent = '✏️ 编辑场景';
+      bEdit.onclick = () => openEditor(w);
+      const bMore = document.createElement('button');
+      bMore.className = 'btn sm'; bMore.textContent = '更多';
+      const row2 = document.createElement('div'); row2.className = 'row hide'; row2.style.marginTop = '6px';
+      const bRename = document.createElement('button');
+      bRename.className = 'btn sm'; bRename.textContent = '改名';
+      bRename.onclick = async () => {
+        const nt = prompt('新名称：', w.title);
+        if (nt && nt.trim()) { await apiJson('/vr/api/work/update', { id: w.id, title: nt.trim() }); enterList(); }
+      };
+      const bGroup = document.createElement('button');
+      bGroup.className = 'btn sm'; bGroup.textContent = '换分组';
+      bGroup.onclick = async () => {
+        const names = state.groups.map((g, i) => (i + 1) + '. ' + g.name).join('\n');
+        const pick = prompt('输入分组序号：\n' + names);
+        const g = state.groups[parseInt(pick, 10) - 1];
+        if (g) { await apiJson('/vr/api/work/update', { id: w.id, group: g.id }); enterList(); }
+      };
+      const bPw = document.createElement('button');
+      bPw.className = 'btn sm'; bPw.textContent = '🔒 观看密码';
+      bPw.onclick = async () => {
+        const v = prompt('给「' + w.title + '」设置观看密码（客户输对了才能看；留空＝取消密码）：', '');
+        if (v === null) return;
+        await apiJson('/vr/api/work/update', { id: w.id, view_password: v.trim() });
+        enterList();
+      };
+      const bDel = document.createElement('button');
+      bDel.className = 'btn sm danger'; bDel.textContent = '删除作品';
+      bDel.onclick = async () => {
+        if (!confirm('把作品「' + w.title + '」移到垃圾箱？30 天内可以恢复，期间分享链接打不开。')) return;
+        await apiJson('/vr/api/work/delete', { id: w.id }); enterList();
+      };
+      const bClient = document.createElement('button');
+      bClient.className = 'btn sm'; bClient.textContent = '👤 客户信息';
+      bClient.onclick = () => openClientEditor(w);
+      const bShow = document.createElement('button');
+      bShow.className = 'btn sm'; bShow.textContent = w.showcase === false ? '🏠 主页展示：关' : '🏠 主页展示：开';
+      bShow.onclick = async () => {
+        await apiJson('/vr/api/work/update', { id: w.id, showcase: w.showcase === false });
+        enterList();
+      };
+      row2.append(bRename, bGroup, bClient, bShow, bPw, bDel);
+      bMore.onclick = () => row2.classList.toggle('hide');
+      const bX = document.createElement('button');
+      bX.className = 'btn sm'; bX.textContent = '⏰ 限时链接';
+      bX.onclick = async () => {
+        const v = prompt('给「' + w.title + '」生成限时链接：输入有效小时数（1＝1小时，24＝一天，168＝7天），过期后自动打不开：', '24');
+        if (v === null) return;
+        const hours = parseFloat(v) || 24;
+        try {
+          const d = await apiJson('/vr/api/work/xlink', { id: w.id, hours });
+          const url = 'https://example.com/x/' + d.code;
+          try { await navigator.clipboard.writeText(url); alert('限时链接已生成并复制（' + hours + ' 小时内有效）：\n' + url); }
+          catch (e) { prompt('限时链接已生成，复制这条发给客户：', url); }
+        } catch (e) { alert('生成失败：' + e.message); }
+      };
+      row.append(bShare, bEdit, bMore, bX);
+      if (w.client && (w.client.name || w.client.contact)) {
+        const cd = document.createElement('div'); cd.className = 'd';
+        cd.textContent = '👤 客户：' + (w.client.name || '') + (w.client.contact ? ' · ' + w.client.contact : '') + (w.client.note ? '（' + w.client.note + '）' : '');
+        info.append(t, d, cd, row, row2);
+      } else {
+        info.append(t, d, row, row2);
+      }
+      card.append(img, info);
+      if (batchMode) {
+        if (batchSel.has(w.id)) card.classList.add('batchsel');
+        const chip = document.createElement('div');
+        chip.className = 'selchip' + (batchSel.has(w.id) ? ' on' : '');
+        chip.textContent = batchSel.has(w.id) ? '✓' : '';
+        chip.onclick = (e) => { e.stopPropagation(); toggleBatch(w.id); };
+        card.appendChild(chip);
+      }
+      box.appendChild(card);
+    });
+  }
+  $('search').addEventListener('input', renderWorks);
+
+  // ---------- 批量删除 ----------
+  function updBatchBar() {
+    $('batch-cnt').textContent = '已选 ' + batchSel.size + ' 个';
+    $('go-batch').textContent = batchMode ? '☑️ 批量删除中…' : '☑️ 批量删除';
+  }
+  function toggleBatch(id) {
+    if (batchSel.has(id)) batchSel.delete(id); else batchSel.add(id);
+    updBatchBar(); renderWorks();
+  }
+  $('go-batch').onclick = () => {
+    batchMode = !batchMode;
+    if (!batchMode) batchSel.clear();
+    $('batchbar').style.display = batchMode ? 'flex' : 'none';
+    updBatchBar(); renderWorks();
+  };
+  $('batch-exit').onclick = () => { $('go-batch').onclick(); };
+  $('batch-all').onclick = () => { curListIds.forEach(id => batchSel.add(id)); updBatchBar(); renderWorks(); };
+  $('batch-none').onclick = () => { batchSel.clear(); updBatchBar(); renderWorks(); };
+  $('batch-del').onclick = async () => {
+    const ids = [...batchSel];
+    if (!ids.length) { alert('先勾选要删除的作品'); return; }
+    if (!confirm('把选中的 ' + ids.length + ' 个作品移到垃圾箱？30 天内可以恢复，期间分享链接打不开。')) return;
+    $('batch-del').textContent = '删除中…';
+    for (const id of ids) { await apiJson('/vr/api/work/delete', { id }); }
+    batchSel.clear(); batchMode = false;
+    $('batchbar').style.display = 'none';
+    $('batch-del').textContent = '🗑️ 删除选中';
+    updBatchBar(); enterList();
+  };
+
+  // ---------- 全景合成 ----------
+  function fillGroupSelect() {
+    const s = $('c-group'); s.innerHTML = '';
+    state.groups.forEach(g => {
+      const o = document.createElement('option');
+      o.value = g.id; o.textContent = g.name;
+      s.appendChild(o);
+    });
+  }
+  function renderStaged() {
+    $('c-count').textContent = staged.length;
+    const box = $('c-scenes');
+    box.querySelectorAll('.scene').forEach(el => el.remove());
+    staged.forEach((s, i) => {
+      const card = document.createElement('div');
+      card.className = 'scene';
+      const img = document.createElement('img'); img.src = s.url;
+      if (i === 0) { const bd = document.createElement('div'); bd.className = 'badge'; bd.textContent = '开场图'; card.appendChild(bd); }
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.value = s.name; inp.placeholder = '场景名称';
+      inp.oninput = () => s.name = inp.value;
+      const row = document.createElement('div'); row.className = 'srow';
+      const ord = document.createElement('span'); ord.className = 'ord'; ord.textContent = '排序 ' + (i + 1);
+      const bDel = document.createElement('button');
+      bDel.className = 'btn sm danger'; bDel.textContent = '删除';
+      bDel.onclick = () => { URL.revokeObjectURL(s.url); staged.splice(i, 1); renderStaged(); };
+      row.append(ord, bDel);
+      card.append(img, inp, row);
+      box.insertBefore(card, $('c-add'));
+    });
+  }
+  $('go-create').onclick = async () => {
+    await loadState();
+    staged = []; $('c-title').value = ''; $('c-msg').textContent = '';
+    ['c-client-name', 'c-client-contact', 'c-client-note'].forEach(id => { $(id).value = ''; });
+    $('c-client').classList.add('hide');
+    logoFile = null; $('c-logo-preview').classList.add('hide'); $('c-logo-name').textContent = '';
+    fillGroupSelect(); renderStaged(); showView('view-create');
+  };
+  $('c-client-toggle').onclick = () => $('c-client').classList.toggle('hide');
+  $('c-logo-btn').onclick = () => $('c-logo-file').click();
+  $('c-logo-file').onchange = () => {
+    const f = $('c-logo-file').files[0];
+    $('c-logo-file').value = '';
+    if (!f) return;
+    logoFile = f;
+    $('c-logo-preview').src = URL.createObjectURL(f);
+    $('c-logo-preview').classList.remove('hide');
+    $('c-logo-name').textContent = f.name;
+  };
+  $('create-back').onclick = () => goBack();
+  $('create-cancel').onclick = () => goBack();
+  $('c-add').onclick = () => { if (staged.length >= 20) { $('c-msg').textContent = '一个作品最多 20 个场景。'; return; } $('c-file').click(); };
+  $('c-file').onchange = () => {
+    [...$('c-file').files].forEach(f => {
+      if (staged.length >= 20) return;
+      staged.push({ file: f, name: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(f) });
+    });
+    $('c-file').value = '';
+    renderStaged();
+  };
+  $('create-save').onclick = async () => {
+    const title = $('c-title').value.trim();
+    if (!title) { $('c-msg').textContent = '先填作品名称。'; return; }
+    if (!staged.length) { $('c-msg').textContent = '至少添加一个场景。'; return; }
+    $('create-save').disabled = true;
+    try {
+      const client = { name: $('c-client-name').value.trim(), contact: $('c-client-contact').value.trim(), note: $('c-client-note').value.trim() };
+      const d = await apiJson('/vr/api/work/create', { title, group: $('c-group').value, client });
+      const wid = d.work.id;
+      for (let i = 0; i < staged.length; i++) {
+        $('c-msg').textContent = '正在上传场景 ' + (i + 1) + '/' + staged.length + '…';
+        const fd = new FormData();
+        fd.append('work_id', wid);
+        fd.append('name', staged[i].name || ('场景 ' + (i + 1)));
+        fd.append('file', staged[i].file);
+        const r = await api('/vr/api/scene/add', { method: 'POST', body: fd });
+        if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || '上传失败'); }
+      }
+      if (logoFile) {
+        $('c-msg').textContent = '正在上传 Logo…';
+        const lfd = new FormData();
+        lfd.append('work_id', wid);
+        lfd.append('file', logoFile);
+        const lr = await api('/vr/api/work/logo', { method: 'POST', body: lfd });
+        if (!lr.ok) throw new Error('Logo 上传失败（作品已保存，可在列表里补传）');
+        logoFile = null;
+      }
+      $('c-msg').textContent = '✅ 保存成功';
+      staged = [];
+      enterList();
+    } catch (e) {
+      $('c-msg').textContent = '⚠️ ' + e.message;
+    }
+    $('create-save').disabled = false;
+  };
+
+  $('logo-file').onchange = async () => {
+    const f = $('logo-file').files[0];
+    $('logo-file').value = '';
+    if (!f || !logoTargetWork) return;
+    const fd = new FormData();
+    fd.append('work_id', logoTargetWork);
+    fd.append('file', f);
+    const r = await api('/vr/api/work/logo', { method: 'POST', body: fd });
+    logoTargetWork = null;
+    if (r.ok) enterList(); else alert('Logo 上传失败，再试一次');
+  };
+
+  // ---------- 主页设置 ----------
+  $('pf-back').onclick = () => goBack();
+  function enterProfile() {
+    const p = state.profile || {};
+    $('pf-name').value = p.name || '';
+    $('pf-phone').value = p.phone || '';
+    $('pf-wechat').value = p.wechat || '';
+    $('pf-identity').value = p.identity || '';
+    $('pf-region').value = p.region || '';
+    $('pf-avatar-prev').src = p.avatar ? ('/vr/p/' + p.avatar + '?t=' + Date.now()) : '';
+    $('pf-banner-prev').src = p.banner ? ('/vr/p/' + p.banner + '?t=' + Date.now()) : '';
+    $('pf-qr-prev').src = p.wechatqr ? ('/vr/p/' + p.wechatqr + '?t=' + Date.now()) : '';
+    showView('view-profile');
+  }
+  async function uploadMedia(kind, file) {
+    const fd = new FormData();
+    fd.append('kind', kind); fd.append('file', file);
+    const r = await fetch('/vr/api/profile/media', { method: 'POST', body: fd });
+    const d2 = await r.json().catch(() => ({}));
+    if (!r.ok) { alert(d2.error || '上传失败'); return; }
+    await loadState(); enterProfile();
+  }
+  $('pf-avatar-btn').onclick = () => $('pf-avatar-file').click();
+  $('pf-banner-btn').onclick = () => $('pf-banner-file').click();
+  $('pf-qr-btn').onclick = () => $('pf-qr-file').click();
+  $('pf-avatar-file').onchange = ev => { if (ev.target.files[0]) uploadMedia('avatar', ev.target.files[0]); ev.target.value = ''; };
+  $('pf-banner-file').onchange = ev => { if (ev.target.files[0]) uploadMedia('banner', ev.target.files[0]); ev.target.value = ''; };
+  $('pf-qr-file').onchange = ev => { if (ev.target.files[0]) uploadMedia('wechatqr', ev.target.files[0]); ev.target.value = ''; };
+  $('pf-save').onclick = async () => {
+    await apiJson('/vr/api/profile/update', {
+      name: $('pf-name').value, phone: $('pf-phone').value,
+      wechat: $('pf-wechat').value, identity: $('pf-identity').value,
+      region: $('pf-region').value
+    });
+    await loadState();
+    alert('已保存，去主页看看效果吧');
+  };
+
+  // ---------- 垃圾箱 ----------
+  $('go-trash').onclick = () => enterTrash();
+  $('trash-back').onclick = () => goBack();
+  $('trash-search').onclick = () => renderTrash();
+  $('trash-clear').onclick = async () => {
+    const all = state.works.filter(w => w.trashed);
+    if (!all.length) { alert('回收站已经是空的'); return; }
+    if (!confirm('清空回收站？里面 ' + all.length + ' 个作品会被彻底删除，恢复不了。')) return;
+    for (const w of all) { await apiJson('/vr/api/work/purge', { id: w.id }); }
+    await loadState(); renderTrash();
+  };
+  function trashCheckedIds() { return [...document.querySelectorAll('.trash-ck:checked')].map(x => x.dataset.id); }
+  $('trash-ckall').onclick = () => { const on = $('trash-ckall').checked; document.querySelectorAll('.trash-ck').forEach(x => { x.checked = on; }); };
+  $('trash-batch-res').onclick = async () => {
+    const ids = trashCheckedIds();
+    if (!ids.length) { alert('先勾选要恢复的作品'); return; }
+    for (const id of ids) { await apiJson('/vr/api/work/restore', { id }); }
+    await loadState(); renderTrash();
+  };
+  $('trash-batch-del').onclick = async () => {
+    const ids = trashCheckedIds();
+    if (!ids.length) { alert('先勾选要彻底删除的作品'); return; }
+    if (!confirm('彻底删除选中的 ' + ids.length + ' 个作品？图片会一并删掉，恢复不了。')) return;
+    for (const id of ids) { await apiJson('/vr/api/work/purge', { id }); }
+    await loadState(); renderTrash();
+  };
+  function fmtDT(ts) {
+    const d = new Date(ts * 1000);
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function enterTrash() { showView('view-trash'); renderTrash(); }
+  function renderTrash() {
+    const fv = $('trash-from').value, tv = $('trash-to').value;
+    const from = fv ? new Date(fv + 'T00:00:00').getTime() / 1000 : 0;
+    const to = tv ? new Date(tv + 'T23:59:59').getTime() / 1000 : Infinity;
+    const list = state.works.filter(w => w.trashed && w.trashed >= from && w.trashed <= to)
+      .sort((x, y) => (y.trashed || 0) - (x.trashed || 0));
+    const tb = $('trash-tbody'); tb.innerHTML = '';
+    $('trash-empty').classList.toggle('hide', list.length > 0);
+    list.forEach(w => {
+      const tr = document.createElement('tr');
+      const tdCk = document.createElement('td'); tdCk.className = 'ck';
+      const ck = document.createElement('input');
+      ck.type = 'checkbox'; ck.className = 'tp-ck trash-ck'; ck.dataset.id = w.id;
+      tdCk.appendChild(ck);
+      const tdImg = document.createElement('td');
+      const im = document.createElement('img');
+      im.src = workCover(w); im.alt = '';
+      tdImg.appendChild(im);
+      const tdT = document.createElement('td'); tdT.textContent = w.title;
+      const tdG = document.createElement('td'); tdG.textContent = groupName(w.group);
+      const tdD = document.createElement('td'); tdD.textContent = fmtDT(w.trashed || 0);
+      const tdE = document.createElement('td'); tdE.textContent = fmtDT((w.trashed || 0) + 30 * 86400);
+      const tdA = document.createElement('td');
+      const aRes = document.createElement('span');
+      aRes.className = 'tp-act res'; aRes.textContent = '恢复';
+      aRes.onclick = async () => { await apiJson('/vr/api/work/restore', { id: w.id }); await loadState(); renderTrash(); };
+      const aDel = document.createElement('span');
+      aDel.className = 'tp-act del'; aDel.textContent = '删除';
+      aDel.onclick = async () => {
+        if (!confirm('彻底删除「' + w.title + '」？图片会一并删掉，恢复不了。')) return;
+        await apiJson('/vr/api/work/purge', { id: w.id }); await loadState(); renderTrash();
+      };
+      tdA.append(aRes, aDel);
+      tr.append(tdCk, tdImg, tdT, tdG, tdD, tdE, tdA);
+      tb.appendChild(tr);
+    });
+  }
+
+  // ---------- 场景编辑 ----------
+  function openEdit(wid) {
+    curWork = state.works.find(w => w.id === wid);
+    if (!curWork) return;
+    $('e-title').textContent = '场景编辑 · ' + curWork.title;
+    $('e-msg').textContent = '';
+    renderEdit();
+    showView('view-edit');
+  }
+  function renderEdit() {
+    const box = $('e-scenes'); box.innerHTML = '';
+    curWork.scenes.forEach((s, i) => {
+      const card = document.createElement('div');
+      card.className = 'scene';
+      const img = document.createElement('img'); img.src = '/vr/p/' + s.file + '?v=' + Date.now();
+      card.appendChild(img);
+      if (i === 0) { const bd = document.createElement('div'); bd.className = 'badge'; bd.textContent = '开场图'; card.appendChild(bd); }
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.value = s.name;
+      inp.onchange = async () => {
+        if (inp.value.trim()) { await apiJson('/vr/api/scene/update', { work_id: curWork.id, scene_id: s.id, name: inp.value.trim() }); s.name = inp.value.trim(); $('e-msg').textContent = '✅ 名称已保存'; }
+      };
+      const row = document.createElement('div'); row.className = 'srow';
+      const ord = document.createElement('span'); ord.className = 'ord'; ord.textContent = '排序 ' + (i + 1);
+      const bUp = document.createElement('button');
+      bUp.className = 'btn sm'; bUp.textContent = '↑';
+      bUp.onclick = () => moveScene(i, -1);
+      const bDown = document.createElement('button');
+      bDown.className = 'btn sm'; bDown.textContent = '↓';
+      bDown.onclick = () => moveScene(i, 1);
+      const bRep = document.createElement('button');
+      bRep.className = 'btn sm'; bRep.textContent = '替换';
+      bRep.onclick = () => { replaceTarget = s.id; $('e-replace-file').click(); };
+      const bDel = document.createElement('button');
+      bDel.className = 'btn sm danger'; bDel.textContent = '删除';
+      bDel.onclick = async () => {
+        if (!confirm('删除场景「' + s.name + '」？')) return;
+        await apiJson('/vr/api/scene/delete', { work_id: curWork.id, scene_id: s.id });
+        curWork.scenes.splice(i, 1);
+        renderEdit();
+      };
+      row.append(ord, bUp, bDown, bRep, bDel);
+      card.append(inp, row);
+      box.appendChild(card);
+    });
+    const add = document.createElement('div');
+    add.className = 'addscene';
+    add.innerHTML = '<div class="plus">＋</div><div>新增场景（' + curWork.scenes.length + '/20）</div>';
+    add.onclick = () => {
+      if (curWork.scenes.length >= 20) { $('e-msg').textContent = '一个作品最多 20 个场景。'; return; }
+      $('e-file').click();
+    };
+    box.appendChild(add);
+  }
+  async function moveScene(i, dir) {
+    const j = i + dir;
+    if (j < 0 || j >= curWork.scenes.length) return;
+    const arr = curWork.scenes;
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+    await apiJson('/vr/api/scene/reorder', { work_id: curWork.id, order: arr.map(s => s.id) });
+    renderEdit();
+  }
+  async function shrinkImage(file) {
+    if (file.size < 5 * 1024 * 1024 || !file.type.startsWith('image/')) return file;
+    try {
+      const bmp = await createImageBitmap(file);
+      if (bmp.width <= 4096) { bmp.close(); return file; }
+      const cv = document.createElement('canvas');
+      cv.width = 4096;
+      cv.height = Math.round(bmp.height * 4096 / bmp.width);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      bmp.close();
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+      if (!blob) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+    } catch (e) { return file; }
+  }
+  $('e-file').onchange = async () => {
+    const files = Array.from($('e-file').files || []);
+    $('e-file').value = '';
+    if (!files.length) return;
+    let okN = 0, failMsg = '';
+    for (let i = 0; i < files.length; i++) {
+      if (curWork.scenes.length >= 20) { failMsg = '一个作品最多 20 个场景'; break; }
+      $('e-msg').textContent = '上传中 ' + (i + 1) + '/' + files.length + '…';
+      try {
+        const f = await shrinkImage(files[i]);
+        const fd = new FormData();
+        fd.append('work_id', curWork.id);
+        fd.append('name', files[i].name.replace(/\.[^.]+$/, ''));
+        fd.append('file', f);
+        const r = await api('/vr/api/scene/add', { method: 'POST', body: fd });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok) { curWork.scenes.push(d.scene); okN++; }
+        else failMsg = d.error || '上传失败';
+      } catch (e) { failMsg = '网络中断，没传上'; }
+    }
+    $('e-msg').textContent = failMsg ? ('⚠️ ' + failMsg + '（成功 ' + okN + ' 张）') : ('✅ 已添加 ' + okN + ' 个场景');
+    renderEdit();
+  };
+  $('e-replace-file').onchange = async () => {
+    const f0 = $('e-replace-file').files[0];
+    $('e-replace-file').value = '';
+    if (!f0 || !replaceTarget) return;
+    $('e-msg').textContent = '替换中…';
+    try {
+      const f = await shrinkImage(f0);
+      const fd = new FormData();
+      fd.append('work_id', curWork.id);
+      fd.append('scene_id', replaceTarget);
+      fd.append('file', f);
+      const r = await api('/vr/api/scene/replace', { method: 'POST', body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) {
+        const s = curWork.scenes.find(x => x.id === replaceTarget);
+        if (s) s.file = d.scene.file;
+        $('e-msg').textContent = '✅ 已替换';
+        renderEdit();
+      } else $('e-msg').textContent = '⚠️ ' + (d.error || '替换失败');
+    } catch (e) { $('e-msg').textContent = '⚠️ 网络中断，没替换上，图太大时容易断，换小一点的图再试'; }
+    replaceTarget = null;
+  };
+  $('edit-back').onclick = () => enterList();
+  $('edit-done').onclick = () => goBack();
+
+  // ---------- 门户首页 / 联系管理 ----------
+  async function editClientInfo(w, after) {
+    const cu = w.client || {};
+    const nm = prompt('客户姓名：', cu.name || '');
+    if (nm === null) return;
+    const ct = prompt('联系方式（手机号 / 微信号）：', cu.contact || '');
+    if (ct === null) return;
+    const nt2 = prompt('备注（可留空）：', cu.note || '');
+    if (nt2 === null) return;
+    await apiJson('/vr/api/work/update', { id: w.id, client: { name: nm.trim(), contact: ct.trim(), note: nt2.trim() } });
+    if (after) after();
+  }
+  async function enterHome() {
+    await loadState(); showView('view-home');
+    const live = state.works.filter(w => !w.trashed);
+    const views = live.reduce((a, w) => a + (w.views || 0), 0);
+    const likes = live.reduce((a, w) => a + (w.likes || 0), 0);
+    const clients = live.filter(w => w.client && (w.client.name || w.client.contact)).length;
+    $('ph-stats').textContent = '作品 ' + live.length + ' · 总人气 ' + views + ' · 总点赞 ' + likes + ' · 已登记客户 ' + clients;
+    const ph = (state.profile || {}).phone || '';
+    $('pn-phone').textContent = ph.length >= 7 ? '📞 ' + ph : '';
+    const tn = state.works.filter(w => w.trashed).length;
+    $('pc-trash-n').textContent = tn;
+    $('pc-trash-n').classList.toggle('hide', !tn);
+  }
+  const heroSlides = Array.from(document.querySelectorAll('.phero-slide'));
+  if (heroSlides.length > 1) {
+    let heroIdx = 0;
+    setInterval(() => {
+      if (document.hidden || $('view-home').classList.contains('hide')) return;
+      heroSlides[heroIdx].classList.remove('on');
+      heroIdx = (heroIdx + 1) % heroSlides.length;
+      heroSlides[heroIdx].classList.add('on');
+    }, 3000);
+  }
+  $('pn-works').onclick = () => enterList();
+  $('pc-works').onclick = () => enterList();
+  $('ph-go-works').onclick = () => enterList();
+  $('ph-go-create').onclick = () => $('go-create').click();
+  $('pn-profile').onclick = () => enterProfile();
+  $('pc-profile').onclick = () => enterProfile();
+  $('pc-trash').onclick = () => enterTrash();
+  $('pn-view').onclick = () => { location.href = 'https://example.com/'; };
+  $('pn-share').onclick = async () => {
+    const url = 'https://example.com/';
+    try { await navigator.clipboard.writeText(url); alert('客户微官网链接已复制，直接粘贴发给客户就行'); }
+    catch (e) { prompt('复制这个链接发给客户：', url); }
+  };
+  $('pn-contacts').onclick = () => enterContacts();
+  $('pc-contacts').onclick = () => enterContacts();
+  $('contacts-back').onclick = () => goBack();
+  $('contacts-q').addEventListener('input', () => renderContacts());
+  function enterContacts() { showView('view-contacts'); renderContacts(); }
+  function renderContacts() {
+    const kw = ($('contacts-q').value || '').trim();
+    const rows = state.works.filter(w => !w.trashed && w.client && (w.client.name || w.client.contact))
+      .filter(w => !kw || (w.client.name + ' ' + w.client.contact + ' ' + w.title).includes(kw));
+    const box = $('contacts-list'); box.innerHTML = '';
+    $('contacts-empty').classList.toggle('hide', rows.length > 0);
+    rows.forEach(w => {
+      const card = document.createElement('div'); card.className = 'card';
+      const row = document.createElement('div'); row.className = 'crow';
+      const ci = document.createElement('div'); ci.className = 'ci';
+      const cn = document.createElement('div'); cn.className = 'cn'; cn.textContent = w.client.name || '（未填姓名）';
+      const cd = document.createElement('div'); cd.className = 'cd';
+      cd.textContent = (w.client.contact ? '联系方式：' + w.client.contact + ' · ' : '') + '作品：' + w.title + (w.client.note ? ' · 备注：' + w.client.note : '');
+      ci.append(cn, cd);
+      const bEdit = document.createElement('button');
+      bEdit.className = 'btn sm'; bEdit.textContent = '✏️ 补改';
+      bEdit.onclick = () => openClientEditor(w);
+      const bView = document.createElement('button');
+      bView.className = 'btn sm blue'; bView.textContent = '👀 作品';
+      bView.onclick = () => { location.href = projLink(w); };
+      row.append(ci, bEdit, bView);
+      card.appendChild(row);
+      box.appendChild(card);
+    });
+  }
+
+  // ---------- 近七天数据 ----------
+  function fmtDur(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    if (sec < 60) return sec + ' 秒';
+    if (sec < 3600) return Math.floor(sec / 60) + ' 分 ' + (sec % 60) + ' 秒';
+    return Math.floor(sec / 3600) + ' 小时 ' + Math.floor((sec % 3600) / 60) + ' 分';
+  }
+  function visitRow(v, showTitle) {
+    const dt = new Date(v.ts * 1000);
+    const when = (dt.getMonth() + 1) + '/' + dt.getDate() + ' ' + String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+    const c = v.client || {};
+    const isPhone = /^\d{7,15}$/.test((c.contact || '').replace(/[\s-]/g, ''));
+    let contact = '<span class="r">未登记客户</span>';
+    if (c.name || c.contact) {
+      contact = '<span class="r">' + (c.name || '客户').replace(/</g, '&lt;') + (c.contact ? ' · ' + c.contact.replace(/</g, '&lt;') : '') + '</span>'
+        + (isPhone ? ' <a class="vbtn" href="tel:' + c.contact.replace(/[^0-9+]/g, '') + '">📞 拨打</a>' : (c.contact ? ' <button class="vbtn" data-wx="' + c.contact.replace(/"/g, '') + '">💬 复制联系</button>' : ''));
+    }
+    return '<div class="stwork"><span>' + when + (showTitle ? ' · 《' + v.title.replace(/</g, '&lt;') + '》' : '') + '<br><span class="r">访客 #' + (v.vid || '—') + ' · ' + v.device + ' · 停留 ' + fmtDur(v.stay) + (v.liked ? ' · ❤️ 已点赞' : '') + '</span></span>' + contact + '</div>';
+  }
+  function bindWxCopy(root) {
+    root.querySelectorAll('[data-wx]').forEach(b => b.onclick = () => {
+      const t = b.getAttribute('data-wx');
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { b.textContent = '✅ 已复制'; });
+    });
+  }
+  async function toggleWorkVisits(wid, box, btn) {
+    if (box.dataset.open) { box.style.display = 'none'; box.dataset.open = ''; btn.textContent = '📜 看记录'; return; }
+    btn.textContent = '加载中…';
+    const r = await api('/vr/api/visits?work=' + encodeURIComponent(wid));
+    if (!r.ok) { btn.textContent = '📜 看记录'; return; }
+    const d = await r.json();
+    box.innerHTML = d.visits.length ? d.visits.map(v => visitRow(v, false)).join('') : '<div class="msg">这个作品近七天还没有访问记录。</div>';
+    bindWxCopy(box);
+    box.style.display = '';
+    box.dataset.open = '1';
+    btn.textContent = '收起记录';
+  }
+  async function enterStats() {
+    showView('view-stats');
+    const r = await api('/vr/api/stats/7d');
+    if (!r.ok) return;
+    const d = await r.json();
+    $('st-views').textContent = d.totals.views;
+    $('st-visitors').textContent = d.totals.visitors || 0;
+    $('st-stay').textContent = fmtDur(d.totals.stay);
+    $('st-avg').textContent = fmtDur(d.totals.avg);
+    $('st-likes').textContent = d.totals.likes;
+    const wk = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    $('st-days').innerHTML = d.days.slice().reverse().map(row => {
+      const dt = new Date(row.date + 'T12:00:00');
+      return '<tr><td>' + row.date.slice(5) + ' ' + wk[dt.getDay()] + '</td><td>' + row.views + '</td><td>' + (row.visitors || 0) + '</td><td>' + fmtDur(row.stay) + '</td><td>' + fmtDur(row.avg) + '</td><td>' + row.likes + '</td></tr>';
+    }).join('');
+    const vr = await api('/vr/api/visits');
+    if (vr.ok) {
+      const vd = await vr.json();
+      $('st-visits').innerHTML = vd.visits.length ? vd.visits.map(v => visitRow(v, true)).join('') : '<div class="msg">还没有访问记录。</div>';
+      bindWxCopy($('st-visits'));
+    }
+    $('st-works').innerHTML = d.works.length ? d.works.map(w =>
+      '<div class="stwork"><span>' + w.title.replace(/</g, '&lt;') + '</span><span><span class="r">访问 ' + w.views + ' · 访客 ' + (w.visitors || 0) + ' · 停留 ' + fmtDur(w.stay) + ' · 赞 ' + w.likes + '</span> <button class="vbtn" data-wvisits="' + w.id + '">📜 看记录</button></span></div><div class="wvisits" data-wbox="' + w.id + '" style="display:none"></div>'
+    ).join('') : '<div class="msg">近七天还没有访问记录。</div>';
+    document.querySelectorAll('#st-works [data-wvisits]').forEach(b => b.onclick = () => {
+      const box = document.querySelector('#st-works [data-wbox="' + b.getAttribute('data-wvisits') + '"]');
+      toggleWorkVisits(b.getAttribute('data-wvisits'), box, b);
+    });
+  }
+  $('stats-back').onclick = () => goBack();
+  $('pc-stats').onclick = () => enterStats();
+
+  // ---------- 全屏场景编辑器 ----------
+  let edWork = null, edSceneId = null;
+  let edHsList = [], edDirty = false, edForm = null, edPickSel = null;
+  const HS_PATHS = {
+    up: '<path d="M12 20V6M6 11l6-6 6 6"/>',
+    left: '<path d="M20 12H6M11 6l-6 6 6 6"/>',
+    right: '<path d="M4 12h14M13 6l6 6-6 6"/>',
+    down: '<path d="M12 4v14M6 13l6 6 6-6"/>',
+    dot: '<circle cx="12" cy="12" r="4.5"/>',
+    ring: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8"/>',
+    hand: '<path d="M5.5 3.8l6.3 16 2.2-6.6 6.3-2z"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/>',
+    info: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5"/><path d="M12 7.6v.4"/>',
+    star: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/>'
+  };
+  function hsSvg(k, px) { return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (HS_PATHS[k] || HS_PATHS.up) + '</svg>'; }
+  function edScene() { return edWork ? edWork.scenes.find(s => s.id === edSceneId) : null; }
+  function edSetDirty(d) { edDirty = d; $('ed-save').classList.toggle('dirty', d); $('ed-save').textContent = d ? '保存 •' : '保存'; }
+  function edSyncDots() { if (window.__edSetHotspots) window.__edSetHotspots(edHsList); }
+  let edMoveId = null;
+  function edSavebarShift() { const sb = $('ed-savebar'); if (sb) sb.style.right = $('ed-panel').classList.contains('hide') ? '' : 'calc(min(370px, 94vw) + 14px)'; }
+  function edSyncDrag() {
+    if (!window.__edSetDrag) return;
+    let id = null;
+    if (edMoveId) id = edMoveId;
+    else if (edForm && !$('ed-panel').classList.contains('hide')) id = edForm.id;
+    window.__edSetDrag(id);
+  }
+  function edLoadHs() { const sc = edScene(); edHsList = JSON.parse(JSON.stringify((sc && sc.hotspots) || [])); edForm = null; edSetDirty(false); edSyncDots(); }
+  async function edSaveHs(silent) {
+    if (!edDirty) { if (!silent) alert('没有要保存的改动。'); return true; }
+    try {
+      const r = await apiJson('/vr/api/scene/hotspots', { work_id: edWork.id, scene_id: edSceneId, hotspots: edHsList });
+      edHsList = JSON.parse(JSON.stringify(r.hotspots || []));
+      const sc = edScene(); if (sc) sc.hotspots = JSON.parse(JSON.stringify(edHsList));
+      edSetDirty(false); edSyncDots();
+      if (!silent) alert('已保存 ✅');
+      return true;
+    } catch (e) { alert('保存失败：' + e.message); return false; }
+  }
+  async function edRefresh() {
+    await loadState();
+    const w = state.works.find(x => edWork && x.id === edWork.id);
+    if (w) edWork = w;
+  }
+  function openEditor(w) {
+    if (!w.scenes || !w.scenes.length) { alert('这个作品还没有场景，先去加场景图。'); openEdit(w.id); return; }
+    edWork = w;
+    edSceneId = w.scenes[0].id;
+    window.__edSelHs = null;
+    showView('view-editor');
+    $('ed-panel').classList.add('hide');
+    renderEdThumbs();
+    updateEdHead();
+    edWaitShow();
+  }
+  function edWaitShow() {
+    if (window.__edShow) { window.__edShow(edWork, edScene()); edLoadHs(); return; }
+    setTimeout(edWaitShow, 200);
+  }
+  function updateEdHead() {
+    $('ed-title').textContent = edWork ? edWork.title : '';
+    const sc = edScene();
+    $('ed-scname').textContent = sc ? '当前场景：' + sc.name : '';
+    $('ed-show-lb').textContent = edWork && edWork.showcase === false ? '主页展示：关' : '主页展示：开';
+  }
+  function renderEdThumbs() {
+    const box = $('ed-thumbs'); box.innerHTML = '';
+    edWork.scenes.forEach(s => {
+      const d = document.createElement('div');
+      d.className = 'ed-th' + (s.id === edSceneId ? ' on' : '');
+      const im = document.createElement('img'); im.src = stillOf(s.file);
+      im.onerror = () => { im.onerror = null; im.src = '/vr/p/' + s.file; };
+      const n = document.createElement('div'); n.className = 'n'; n.textContent = s.name;
+      d.append(im, n);
+      d.onclick = async () => { if (edDirty) await edSaveHs(true); edSceneId = s.id; window.__edSelHs = null; renderEdThumbs(); updateEdHead(); if (window.__edShow) window.__edShow(edWork, edScene()); edLoadHs(); if (!$('ed-panel').classList.contains('hide') && $('ed-panel-title').textContent === '🎯 热点编辑') panelHotspots(); };
+      box.appendChild(d);
+    });
+    const addT = document.createElement('div');
+    addT.className = 'ed-th';
+    addT.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px dashed rgba(240,220,174,.55);cursor:pointer;min-height:64px;background:rgba(240,220,174,.05)';
+    addT.innerHTML = '<div style="font-size:22px;line-height:1;color:#f0dcae">＋</div><div class="n">新增场景</div>';
+    addT.onclick = () => edPickAddScenes();
+    box.appendChild(addT);
+  }
+  let edAddInp = null;
+  function edPickAddScenes() {
+    if (edWork.scenes.length >= 20) { alert('一个作品最多 20 个场景。'); return; }
+    if (!edAddInp) {
+      edAddInp = document.createElement('input');
+      edAddInp.type = 'file'; edAddInp.accept = 'image/*'; edAddInp.multiple = true; edAddInp.className = 'vin';
+      document.body.appendChild(edAddInp);
+      edAddInp.onchange = async () => { const fs = Array.from(edAddInp.files || []); edAddInp.value = ''; if (fs.length) await edAddScenes(fs); };
+    }
+    edAddInp.click();
+  }
+  async function edAddScenes(files) {
+    let firstNew = null, okN = 0, failMsg = '';
+    for (let i = 0; i < files.length; i++) {
+      if (edWork.scenes.length >= 20) { failMsg = '一个作品最多 20 个场景'; break; }
+      try {
+        const f = await shrinkImage(files[i]);
+        const fd = new FormData();
+        fd.append('work_id', edWork.id);
+        fd.append('name', files[i].name.replace(/\.[^.]+$/, ''));
+        fd.append('file', f);
+        const r = await api('/vr/api/scene/add', { method: 'POST', body: fd });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.scene) { edWork.scenes.push(d.scene); if (!firstNew) firstNew = d.scene; okN++; }
+        else failMsg = d.error || '上传失败';
+      } catch (e) { failMsg = '网络中断，没传上'; }
+    }
+    if (firstNew) {
+      if (edDirty) await edSaveHs(true);
+      edSceneId = firstNew.id; window.__edSelHs = null;
+      if (window.__edShow) window.__edShow(edWork, edScene());
+      edLoadHs();
+    }
+    renderEdThumbs(); updateEdHead();
+    if (!$('ed-panel').classList.contains('hide') && $('ed-panel-title').textContent.indexOf('场景管理') >= 0) panelScenes();
+    if (failMsg) alert('⚠️ ' + failMsg + '（成功 ' + okN + ' 张）');
+  }
+  let edRepInp = null, edRepTarget = null;
+  function edPickReplace(sceneId) {
+    edRepTarget = sceneId;
+    if (!edRepInp) {
+      edRepInp = document.createElement('input');
+      edRepInp.type = 'file'; edRepInp.accept = 'image/*'; edRepInp.style.display = 'none';
+      document.body.appendChild(edRepInp);
+      edRepInp.onchange = async () => {
+        const f0 = edRepInp.files[0]; edRepInp.value = '';
+        if (!f0 || !edRepTarget) return;
+        const tid = edRepTarget; edRepTarget = null;
+        try {
+          const f = await shrinkImage(f0);
+          const fd = new FormData();
+          fd.append('work_id', edWork.id); fd.append('scene_id', tid); fd.append('file', f);
+          const r = await api('/vr/api/scene/replace', { method: 'POST', body: fd });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) { alert('⚠️ ' + (d.error || '替换失败')); return; }
+          await edRefresh();
+          renderEdThumbs(); updateEdHead();
+          if (edSceneId === tid && window.__edShow) window.__edShow(edWork, edScene());
+          if (!$('ed-panel').classList.contains('hide') && $('ed-panel-title').textContent.indexOf('场景管理') >= 0) panelScenes();
+        } catch (e) { alert('⚠️ 网络中断，没替换上'); }
+      };
+    }
+    edRepInp.click();
+  }
+  async function edMoveScene(i, dir) {
+    const j = i + dir; const arr = edWork.scenes;
+    if (j < 0 || j >= arr.length) return;
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+    await apiJson('/vr/api/scene/reorder', { work_id: edWork.id, order: arr.map(s => s.id) });
+    renderEdThumbs(); panelScenes();
+  }
+  async function edDelScene(s) {
+    if (!confirm('删除场景「' + s.name + '」？')) return;
+    await apiJson('/vr/api/scene/delete', { work_id: edWork.id, scene_id: s.id });
+    const wasCur = edSceneId === s.id;
+    await edRefresh();
+    if (!edWork.scenes.length) { $('ed-panel').classList.add('hide'); alert('场景都删完了，先回列表。'); enterList(); return; }
+    if (wasCur) {
+      edSceneId = edWork.scenes[0].id; window.__edSelHs = null;
+      if (window.__edShow) window.__edShow(edWork, edScene());
+      edLoadHs();
+    }
+    renderEdThumbs(); updateEdHead(); panelScenes();
+  }
+  function panelScenes() {
+    const body = $('ed-panel-body');
+    body.innerHTML = '';
+    const msg = document.createElement('div');
+    msg.className = 'msg';
+    msg.innerHTML = '当前作品共 <b>' + edWork.scenes.length + '</b> 个场景（最多 20 个）。第一张是开场图；点缩略图切到那个场景。';
+    body.appendChild(msg);
+    const add = document.createElement('button');
+    add.className = 'btn';
+    add.style.cssText = 'width:100%;margin:10px 0 14px;background:linear-gradient(135deg,#f5821f,#e56a00);border:none';
+    add.textContent = '＋ 新增场景（上传图片）';
+    add.onclick = () => edPickAddScenes();
+    body.appendChild(add);
+    const groups = [...new Set(edWork.scenes.map(x => (x.group || '').trim()).filter(Boolean))];
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:12px';
+    body.appendChild(grid);
+    edWork.scenes.forEach((s, i) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'background:rgba(255,255,255,.04);border:1px solid rgba(240,220,174,.18);border-radius:12px;overflow:hidden' + (s.id === edSceneId ? ';outline:1.5px solid #f5821f' : '');
+      const tw = document.createElement('div');
+      tw.style.cssText = 'position:relative;cursor:pointer';
+      const im = document.createElement('img');
+      im.src = stillOf(s.file);
+      im.onerror = () => { im.onerror = null; im.src = '/vr/p/' + s.file; };
+      im.style.cssText = 'width:100%;height:96px;object-fit:cover;display:block';
+      im.title = '点一下切到这个场景';
+      tw.onclick = async () => { if (edDirty) await edSaveHs(true); edSceneId = s.id; window.__edSelHs = null; edForm = null; edMoveId = null; renderEdThumbs(); updateEdHead(); if (window.__edShow) window.__edShow(edWork, edScene()); edLoadHs(); panelScenes(); };
+      tw.appendChild(im);
+      if (i === 0 || s.id === edSceneId) {
+        const bd = document.createElement('div');
+        bd.style.cssText = 'position:absolute;top:6px;left:6px;background:rgba(8,10,16,.72);color:#f0dcae;font-size:11px;padding:2px 8px;border-radius:999px';
+        bd.textContent = i === 0 ? '开场图' : '正在编辑';
+        tw.appendChild(bd);
+      }
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:absolute;right:6px;bottom:6px;display:flex;gap:6px';
+      const mkOv = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'background:rgba(8,10,16,.78);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer'; b.onclick = (ev) => { ev.stopPropagation(); fn(); }; return b; };
+      ov.append(mkOv('替换', () => edPickReplace(s.id)), mkOv('删除', () => edDelScene(s)));
+      tw.appendChild(ov);
+      card.appendChild(tw);
+      const rows = document.createElement('div');
+      rows.style.cssText = 'padding:9px 10px 11px;display:flex;flex-direction:column;gap:7px';
+      const mkRow = (label, ctrl) => { const r = document.createElement('div'); r.style.cssText = 'display:flex;align-items:center;gap:8px'; const l = document.createElement('span'); l.textContent = label; l.style.cssText = 'font-size:12.5px;color:#b3a586;width:30px;flex:none'; r.append(l, ctrl); return r; };
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.value = s.name;
+      inp.style.cssText = 'flex:1;min-width:0;box-sizing:border-box';
+      inp.onchange = async () => {
+        const nm = inp.value.trim();
+        if (!nm || nm === s.name) { inp.value = s.name; return; }
+        await apiJson('/vr/api/scene/update', { work_id: edWork.id, scene_id: s.id, name: nm });
+        s.name = nm; renderEdThumbs(); updateEdHead();
+      };
+      rows.appendChild(mkRow('名称', inp));
+      const ord = document.createElement('input');
+      ord.type = 'number'; ord.min = '1'; ord.max = String(edWork.scenes.length); ord.value = String(i + 1);
+      ord.style.cssText = 'flex:1;min-width:0;box-sizing:border-box';
+      ord.onchange = async () => {
+        let n = parseInt(ord.value, 10);
+        if (isNaN(n)) { ord.value = String(i + 1); return; }
+        n = Math.max(1, Math.min(edWork.scenes.length, n));
+        if (n === i + 1) { ord.value = String(i + 1); return; }
+        const arr = edWork.scenes;
+        const it = arr.splice(i, 1)[0];
+        arr.splice(n - 1, 0, it);
+        await apiJson('/vr/api/scene/reorder', { work_id: edWork.id, order: arr.map(x => x.id) });
+        renderEdThumbs(); updateEdHead(); panelScenes();
+      };
+      rows.appendChild(mkRow('排序', ord));
+      const sel = document.createElement('select');
+      sel.style.cssText = 'flex:1;min-width:0;box-sizing:border-box';
+      const cur = (s.group || '').trim();
+      sel.innerHTML = '<option value="">默认分组</option>' + groups.map(g => '<option value="' + esc(g) + '"' + (g === cur ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '<option value="__new__">＋ 新建分组…</option>';
+      sel.onchange = async () => {
+        let g = sel.value;
+        if (g === '__new__') {
+          g = (prompt('新分组名称（如：卧室、客厅）') || '').trim();
+          if (!g) { sel.value = cur; return; }
+        }
+        await apiJson('/vr/api/scene/update', { work_id: edWork.id, scene_id: s.id, group: g });
+        s.group = g; panelScenes();
+      };
+      rows.appendChild(mkRow('分组', sel));
+      card.appendChild(rows);
+      grid.appendChild(card);
+    });
+  }
+  $('ed-back').onclick = async () => { if (edDirty) await edSaveHs(true); $('ed-panel').classList.add('hide'); edMoveId = null; edSyncDrag(); goBack(); };
+  $('ed-panel-x').onclick = () => { $('ed-panel').classList.add('hide'); edSavebarShift(); edMoveId = null; edSyncDrag(); };
+  $('ed-rail-handle').onclick = () => { const c = $('ed-rail').classList.toggle('collapsed'); $('ed-rail-handle').classList.toggle('collapsed', c); $('ed-rail-handle').textContent = c ? '«' : '»'; };
+  $('ed-zin').onclick = () => { if (window.__edZoom) window.__edZoom(12); };
+  $('ed-zout').onclick = () => { if (window.__edZoom) window.__edZoom(-12); };
+  $('ed-save').onclick = async () => { if (!edDirty) { alert('没有要保存的改动。'); return; } if (await edSaveHs(true)) enterList(); };
+  $('ed-preview').onclick = async () => { if (edDirty) await edSaveHs(true); location.href = projLink(edWork); };
+  window.__edDotMoved = (id, yaw, pitch) => { const h = edHsList.find(x => x.id === id); if (h) { h.yaw = yaw; h.pitch = pitch; edSetDirty(true); } };
+  function openEdPanel(name, title) {
+    $('ed-panel-title').textContent = title;
+    $('ed-panel').classList.remove('hide'); edSavebarShift();
+    ({ hotspots: panelHotspots, music: panelMusic, xlink: panelXlink, rename: panelRename, group: panelGroup, password: panelPassword, scenes: panelScenes, client: panelClient })[name]();
+    if (name !== 'hotspots') { edForm = null; edMoveId = null; }
+    edSyncDrag();
+  }
+  document.querySelectorAll('#ed-rail [data-rail]').forEach(b => {
+    b.onclick = async () => {
+      const k = b.getAttribute('data-rail');
+      if (k === 'scenes') { openEdPanel('scenes', '🖼 场景管理'); return; }
+      if (k === 'client') { openEdPanel('client', '👤 客户信息'); return; }
+      if (k === 'showcase') {
+        await apiJson('/vr/api/work/update', { id: edWork.id, showcase: edWork.showcase === false });
+        await edRefresh(); updateEdHead();
+        return;
+      }
+      if (k === 'del') {
+        if (!confirm('把作品「' + edWork.title + '」移到垃圾箱？30 天内可以恢复。')) return;
+        await apiJson('/vr/api/work/delete', { id: edWork.id });
+        enterList();
+        return;
+      }
+      openEdPanel(k, b.textContent.trim());
+    };
+  });
+  window.__edDotClick = (id) => { window.__edSelHs = id; const h = edHsList.find(x => x.id === id); edForm = h ? { ...h, img: [...(h.img || [])] } : null; openEdPanel('hotspots', '🎯 热点编辑'); edSyncDots(); };
+  function esc(s) { return String(s == null ? '' : s).replace(/</g, '&lt;'); }
+  function stillOf(f) { return '/vr/p/' + f.replace(/\.(jpg|jpeg|png)$/i, '.still.jpg'); }
+  function panelHotspots() {
+    const sc = edScene();
+    const body = $('ed-panel-body');
+    const targetName = (id) => { const t = edWork.scenes.find(s => s.id === id); return t ? t.name : '（已删除）'; };
+    const typeName = (h) => h.type === 'text' ? '文字' : h.type === 'link' ? '超链' : h.type === 'image' ? '图片' : h.type === 'none' ? '无功能' : '场景切换';
+    let html = '<div class="msg">当前场景：<b>' + esc(sc.name) + '</b> · 热点 ' + edHsList.length + '/30<br>拖画面找位置，点「＋ 添加热点」在正中生成；<b>圆点可以直接拖动调位置</b>；改完点左下角橙色「保存」。</div>';
+    html += '<button class="btn" id="ph-add" style="width:100%;margin:10px 0;background:linear-gradient(135deg,#f5821f,#e56a00);border:none">＋ 添加热点</button>';
+    html += '<div id="ph-form"></div>';
+    html += edHsList.length ? edHsList.map(x => '<div class="hs-card' + (window.__edSelHs === x.id ? ' sel' : '') + '"><div class="icb">' + hsSvg(x.icon, 22) + '</div><div class="inf"><div class="nm">' + esc(x.label || '（未命名）') + '</div><div class="ops"><a data-hedit="' + x.id + '">编辑</a><a data-hmove="' + x.id + '">移动</a><a data-hcopy="' + x.id + '">复制</a><a class="del" data-hdel="' + x.id + '">删除</a></div></div><div class="tp">' + typeName(x) + (x.type === 'scene' ? '<br><span style="color:#8b93a5">→ ' + esc(targetName(x.target)) + '</span>' : '') + '</div></div>').join('') : '<div class="msg">这个场景还没有热点。</div>';
+    body.innerHTML = html;
+    body.querySelectorAll('[data-hdel]').forEach(b => b.onclick = () => {
+      edHsList = edHsList.filter(x => x.id !== b.getAttribute('data-hdel'));
+      if (edForm && edForm.id === b.getAttribute('data-hdel')) edForm = null;
+      edSetDirty(true); edSyncDots(); panelHotspots();
+    });
+    body.querySelectorAll('[data-hedit]').forEach(b => b.onclick = () => {
+      const h = edHsList.find(x => x.id === b.getAttribute('data-hedit'));
+      if (h) { window.__edSelHs = h.id; edMoveId = null; edForm = { ...h, img: [...(h.img || [])] }; renderPhForm(); edSyncDots(); }
+    });
+    body.querySelectorAll('[data-hmove]').forEach(b => b.onclick = () => {
+      window.__edSelHs = b.getAttribute('data-hmove');
+      edMoveId = window.__edSelHs;
+      edSyncDots();
+      $('ed-panel').classList.add('hide');
+      edSavebarShift();
+      edSyncDrag();
+    });
+    body.querySelectorAll('[data-hcopy]').forEach(b => b.onclick = () => {
+      const h = edHsList.find(x => x.id === b.getAttribute('data-hcopy'));
+      if (!h) return;
+      const c = JSON.parse(JSON.stringify(h));
+      c.id = 'h-' + Date.now().toString(36);
+      c.yaw = h.yaw + 0.18;
+      c.label = ((h.label || '热点') + ' 副本').slice(0, 24);
+      edHsList.push(c);
+      window.__edSelHs = c.id;
+      edSetDirty(true); edSyncDots(); panelHotspots();
+    });
+    $('ph-add').onclick = () => {
+      const pos = window.__edPos ? window.__edPos() : null;
+      if (!pos) { alert('全景还没加载完，稍等一下再点。'); return; }
+      const others = edWork.scenes.filter(s => s.id !== edSceneId);
+      const nh = { id: 'h-' + Date.now().toString(36), yaw: pos.yaw, pitch: pos.pitch, type: 'scene', target: others.length ? others[0].id : '', label: '', icon: 'up', size: 1, showLabel: true, text: '', url: '', img: [], nodl: false };
+      edHsList.push(nh);
+      window.__edSelHs = nh.id; edForm = { ...nh };
+      edSetDirty(true); edSyncDots(); renderPhForm();
+    };
+    edSyncDrag();
+    if (edForm) renderPhForm();
+  }
+  function renderPhForm() {
+    edSyncDrag();
+    const box = $('ph-form');
+    if (!box || !edForm) return;
+    const f = edForm;
+    const t = edWork.scenes.find(s => s.id === f.target);
+    let html = '<div style="border:1px solid rgba(201,168,106,.35);border-radius:12px;padding:12px;margin:6px 0 14px">';
+    html += '<div class="msg" style="margin-bottom:2px">1. 选择热点类型</div><div class="seg" style="flex-wrap:wrap">'
+      + '<button data-ft="scene" style="flex:1 1 30%" class="' + (f.type === 'scene' ? 'on' : '') + '">场景切换</button>'
+      + '<button data-ft="image" style="flex:1 1 30%" class="' + (f.type === 'image' ? 'on' : '') + '">图片</button>'
+      + '<button data-ft="text" style="flex:1 1 30%" class="' + (f.type === 'text' ? 'on' : '') + '">文字</button>'
+      + '<button data-ft="link" style="flex:1 1 30%" class="' + (f.type === 'link' ? 'on' : '') + '">超链</button>'
+      + '<button data-ft="none" style="flex:1 1 30%" class="' + (f.type === 'none' ? 'on' : '') + '">无功能</button></div>';
+    html += '<div class="msg">2. 设置热点图标</div><div class="icogrid">'
+      + Object.keys(HS_PATHS).map(k => '<button data-fi="' + k + '" class="' + (f.icon === k ? 'on' : '') + '">' + hsSvg(k, 20) + '</button>').join('') + '</div>'
+      ;
+    if (f.type === 'scene') {
+      html += '<div class="msg">3. 设置切换场景</div><button class="ph-pick" id="ph-pick">' + (t ? '<img src="' + stillOf(t.file) + '"><span>' + esc(t.name) + '</span>' : '<span>＋ 选择/新增关联场景</span>') + '</button>';
+    } else if (f.type === 'image') {
+      html += '<div class="msg">3. 添加热点图（客户点热点时弹出，最多 6 张）</div><div class="ph-imgs">'
+        + (f.img || []).map(fn => '<div class="pi"><img src="/vr/p/' + fn + '"><button data-pidel="' + fn + '">✕</button></div>').join('')
+        + '<label class="add" id="ph-img-add" for="ph-img-file">＋</label></div>'
+        + '<input type="file" id="ph-img-file" accept="image/*" class="vin">'
+        + '<label style="display:flex;align-items:center;gap:8px;font-size:13.5px;margin:2px 0 10px"><input type="checkbox" id="ph-nodl" ' + (f.nodl ? 'checked' : '') + ' style="width:17px;height:17px;accent-color:#f5821f"> 禁止图片下载（客户不能长按保存）</label>';
+    } else if (f.type === 'text') {
+      html += '<div class="msg">3. 填写文字内容（客户点热点时弹出）</div><textarea id="ph-text" placeholder="如：主卧带独立卫生间，朝南采光好">' + esc(f.text || '') + '</textarea>';
+    } else if (f.type === 'link') {
+      html += '<div class="msg">3. 填写链接地址（客户点热点时打开）</div><input type="text" id="ph-url" placeholder="https://…" value="' + esc(f.url || '') + '">';
+    } else {
+      html += '<div class="msg">3. 无功能：只显示一个标记，客户点了没反应（纯装饰/占位）。</div>';
+    }
+    html += '<div class="msg">4. 热点名称</div><input type="text" id="ph-label" placeholder="如：去卧室（可不填）" value="' + esc(f.label || '') + '">'
+      + '<label style="display:flex;align-items:center;gap:8px;font-size:13.5px;margin:2px 0 12px"><input type="checkbox" id="ph-show" ' + (f.showLabel === false ? '' : 'checked') + ' style="width:17px;height:17px;accent-color:#f5821f"> 显示名称</label>'
+      + '<div style="display:flex;gap:10px"><button class="btn" id="ph-apply" style="flex:1;background:linear-gradient(135deg,#f5821f,#e56a00);border:none">应用设置</button><button class="btn" id="ph-cancel" style="flex:1">取消</button></div>'
+      + '<div class="msg" style="margin-top:8px">位置：直接拖动画面里的圆点就能调；应用后别忘了点左下角「保存」。</div></div>';
+    box.innerHTML = html;
+    box.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { collectPhForm(); edForm.type = b.getAttribute('data-ft'); renderPhForm(); });
+    box.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => { collectPhForm(); edForm.icon = b.getAttribute('data-fi'); renderPhForm(); edSyncDots(); });
+    if ($('ph-pick')) $('ph-pick').onclick = () => openEdPicker();
+    if ($('ph-img-add')) {
+      $('ph-img-file').onchange = async (ev) => {
+        const file = ev.target.files[0];
+        ev.target.value = '';
+        if (!file) return;
+        if ((edForm.img || []).length >= 6) { alert('最多 6 张图。'); return; }
+        const fd = new FormData();
+        fd.append('work_id', edWork.id);
+        fd.append('file', file);
+        try {
+          const r = await api('/vr/api/work/hsimg', { method: 'POST', body: fd });
+          if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || '上传失败'); }
+          const d = await r.json();
+          collectPhForm();
+          edForm.img = [...(edForm.img || []), d.file];
+          renderPhForm();
+        } catch (e) { alert('上传失败：' + e.message); }
+      };
+      box.querySelectorAll('[data-pidel]').forEach(b => b.onclick = () => {
+        collectPhForm();
+        edForm.img = (edForm.img || []).filter(fn => fn !== b.getAttribute('data-pidel'));
+        renderPhForm();
+      });
+    }
+    $('ph-cancel').onclick = () => { edForm = null; window.__edSelHs = null; panelHotspots(); edSyncDots(); };
+    $('ph-apply').onclick = () => {
+      collectPhForm();
+      if (edForm.type === 'scene' && !edForm.target) { alert('先选一个要跳到的场景。'); return; }
+      if (edForm.type === 'text' && !edForm.text.trim()) { alert('文字内容还没填。'); return; }
+      if (edForm.type === 'link' && !/^https?:\/\//i.test(edForm.url.trim())) { alert('链接要以 http:// 或 https:// 开头。'); return; }
+      if (edForm.type === 'image' && !(edForm.img || []).length) { alert('先添加至少一张图片。'); return; }
+      const i = edHsList.findIndex(x => x.id === edForm.id);
+      const clean = { id: edForm.id, yaw: edForm.yaw, pitch: edForm.pitch, type: edForm.type, label: edForm.label.trim(), icon: edForm.icon, size: edForm.size, showLabel: edForm.showLabel };
+      if (edForm.type === 'scene') clean.target = edForm.target;
+      if (edForm.type === 'text') clean.text = edForm.text.trim();
+      if (edForm.type === 'link') clean.url = edForm.url.trim();
+      if (edForm.type === 'image') { clean.img = [...(edForm.img || [])]; clean.nodl = !!edForm.nodl; }
+      if (i >= 0) edHsList[i] = clean; else edHsList.push(clean);
+      edForm = null;
+      edSetDirty(true); edSyncDots(); panelHotspots();
+    };
+  }
+  function collectPhForm() {
+    if (!edForm) return;
+    const live = edHsList.find(x => x.id === edForm.id);
+    if (live) { edForm.yaw = live.yaw; edForm.pitch = live.pitch; }
+    if ($('ph-label')) edForm.label = $('ph-label').value;
+    if ($('ph-show')) edForm.showLabel = $('ph-show').checked;
+    if ($('ph-size')) edForm.size = Number($('ph-size').value);
+    if ($('ph-text')) edForm.text = $('ph-text').value;
+    if ($('ph-url')) edForm.url = $('ph-url').value;
+    if ($('ph-nodl')) edForm.nodl = $('ph-nodl').checked;
+  }
+  let edPickFilter = '';
+  function openEdPicker() {
+    edPickSel = edForm && edForm.target ? edForm.target : null;
+    edPickFilter = '';
+    renderEdPicker();
+    $('ed-picker').classList.remove('hide');
+  }
+  function renderEdPicker() {
+    const others = edWork.scenes.filter(x => x.id !== edSceneId);
+    const groups = [...new Set(others.map(x => (x.group || '').trim()).filter(Boolean))];
+    const fbox = $('ed-picker-filter');
+    if (groups.length) {
+      fbox.innerHTML = '<select id="ed-pick-group" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;background:#fff"><option value="">全部分组</option><option value="__def__">默认分组</option>' + groups.map(g => '<option value="' + esc(g) + '">' + esc(g) + '</option>').join('') + '</select>';
+      const gs = $('ed-pick-group');
+      gs.value = edPickFilter;
+      gs.onchange = () => { edPickFilter = gs.value; renderEdPicker(); };
+    } else fbox.innerHTML = '';
+    const list = others.filter(x => !edPickFilter ? true : edPickFilter === '__def__' ? !(x.group || '').trim() : (x.group || '').trim() === edPickFilter);
+    const grid = $('ed-picker-grid');
+    grid.innerHTML = '<div class="tile up" id="ed-pick-up"><div class="plus">＋</div><div>上传图片</div><div style="font-size:11px;color:#999">新增一个场景</div></div>'
+      + list.map(x => '<div class="tile' + (x.id === edPickSel ? ' on' : '') + '" data-pick="' + x.id + '"><img src="' + stillOf(x.file) + '"><div class="tn">' + esc(x.name) + '</div></div>').join('');
+    $('ed-picker-ok').disabled = !edPickSel;
+    grid.querySelectorAll('[data-pick]').forEach(tEl => tEl.onclick = () => {
+      edPickSel = tEl.getAttribute('data-pick');
+      grid.querySelectorAll('.tile').forEach(x => x.classList.remove('on'));
+      tEl.classList.add('on');
+      $('ed-picker-ok').disabled = false;
+    });
+    $('ed-pick-up').onclick = () => $('ed-picker-file').click();
+  }
+  $('ed-picker-x').onclick = () => $('ed-picker').classList.add('hide');
+  $('ed-picker-no').onclick = () => $('ed-picker').classList.add('hide');
+  $('ed-picker-ok').onclick = () => {
+    if (edPickSel && edForm) { edForm.target = edPickSel; $('ed-picker').classList.add('hide'); renderPhForm(); }
+  };
+  $('ed-picker-file').onchange = async (ev) => {
+    const file = ev.target.files[0];
+    ev.target.value = '';
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('work_id', edWork.id);
+    fd.append('name', '场景 ' + (edWork.scenes.length + 1));
+    fd.append('file', file);
+    try {
+      const r = await api('/vr/api/scene/add', { method: 'POST', body: fd });
+      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || '上传失败'); }
+      const d = await r.json();
+      await edRefresh();
+      renderEdThumbs(); updateEdHead();
+      if (edForm) edForm.target = d.scene.id;
+      openEdPicker();
+    } catch (e) { alert('上传失败：' + e.message); }
+  };
+  let pmTab = 'lib', pmSel = null;
+  function pmLib() { return (state.musiclib || []); }
+  function pmEntry(id) { return pmLib().find(e => e.id === id) || null; }
+  function pmEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function panelMusic() {
+    const body = $('ed-panel-body');
+    const sc = edScene();
+    const allE = pmEntry(edWork.music);
+    const scLabel = !sc ? '' : (sc.music === 'off' ? '静音' : (sc.music ? (pmEntry(sc.music) ? pmEntry(sc.music).name : '') : ('跟随全部（' + (allE ? allE.name : '无') + '）')));
+    if (!pmSel) pmSel = edWork.music || null;
+    let h = '<style>'
+      + '.pm-tabs{display:flex;gap:22px;border-bottom:1px solid rgba(216,178,106,.25);margin:4px 0 12px}'
+      + '.pm-tab{padding:8px 2px;cursor:pointer;color:#b8ab8d;font-size:14.5px;border-bottom:2px solid transparent;margin-bottom:-1px}'
+      + '.pm-tab.on{color:#f3d27a;border-color:#f3d27a;font-weight:700}'
+      + '.pm-drop{border:1.5px dashed rgba(216,178,106,.45);border-radius:14px;padding:18px 10px;text-align:center;color:#cbbd97;cursor:pointer;margin-bottom:12px;font-size:14px}'
+      + '.pm-drop:hover{background:rgba(216,178,106,.07)}'
+      + '.pm-drop .plus{font-size:26px;line-height:1.1;color:#f3d27a}'
+      + '.pm-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid rgba(255,255,255,.10);border-radius:10px;margin-bottom:8px;cursor:pointer}'
+      + '.pm-item.sel{border-color:#f3d27a;background:rgba(216,178,106,.10)}'
+      + '.pm-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}'
+      + '.pm-item .tag{font-size:11px;color:#f3d27a;border:1px solid rgba(243,210,122,.5);border-radius:20px;padding:1px 8px;flex:none}'
+      + '.pm-item .del{color:#ff9c9c;background:none;border:0;cursor:pointer;font-size:13px;flex:none;padding:4px 6px}'
+      + '.pm-note{font-size:12px;color:#9c8f6f;margin-top:10px;line-height:1.6}'
+      + '</style>';
+    h += '<div class="msg">全部场景音乐：<b>' + (allE ? pmEsc(allE.name) : '无') + '</b>' + (sc ? '<br>当前场景「' + pmEsc(sc.name) + '」：<b>' + pmEsc(scLabel) + '</b>' : '') + '</div>';
+    h += '<div class="pm-tabs"><div class="pm-tab' + (pmTab === 'pick' ? ' on' : '') + '" data-pmtab="pick">精选音乐库</div><div class="pm-tab' + (pmTab === 'lib' ? ' on' : '') + '" data-pmtab="lib">自定义音乐</div></div>';
+    h += '<div id="pm-list"></div>';
+    h += '<div style="display:flex;gap:10px;margin-top:14px"><button class="btn" id="pm-apply-all" style="flex:1;background:linear-gradient(135deg,#e8b64c,#b97f26);color:#241a05;font-weight:700;border:0">应用于全部场景</button><button class="btn" id="pm-apply-scene" style="flex:1">应用于当前场景</button></div>';
+    h += '<div style="display:flex;gap:10px;margin-top:8px"><button class="btn danger" id="pm-clear-all" style="flex:1">全部场景静音</button><button class="btn danger" id="pm-clear-scene" style="flex:1">当前场景静音</button></div>';
+    h += '<div class="pm-note">音乐库最多 20 首，每首 \u226420MB，支持 mp3 / ogg / m4a。客户打开作品后点一下屏幕，音乐自动响起，顶部按钮可随时开关。</div><div class="msg" id="pm-msg"></div>';
+    body.innerHTML = h;
+    const msg = (t) => { const m = $('pm-msg'); if (m) m.textContent = t; };
+    function pmRenderList() {
+      const box = $('pm-list'); if (!box) return;
+      const entries = pmLib().filter(e => pmTab === 'pick' ? e.preset : !e.preset);
+      let lh = '';
+      if (pmTab === 'lib') lh += '<div class="pm-drop" id="pm-drop"><div class="plus">＋</div>选择文件</div><input type="file" id="pm-file" class="vin" accept="audio/*,.mp3,.ogg,.m4a">';
+      if (!entries.length) lh += '<div class="msg">' + (pmTab === 'pick' ? '暂无内置音乐。' : '还没上传过音乐，点上面选一首。') + '</div>';
+      entries.forEach(e => {
+        const usedAll = edWork.music === e.id;
+        const usedScene = sc && sc.music === e.id;
+        lh += '<div class="pm-item' + (pmSel === e.id ? ' sel' : '') + '" data-pmid="' + e.id + '"><span class="nm">' + pmEsc(e.name) + '</span>'
+          + (usedAll ? '<span class="tag">全部场景</span>' : '') + (usedScene ? '<span class="tag">当前场景</span>' : '')
+          + (e.preset ? '' : '<button class="del" data-pmdel="' + e.id + '">删除</button>') + '</div>';
+      });
+      box.innerHTML = lh;
+      box.querySelectorAll('.pm-item').forEach(el => {
+        el.onclick = () => { pmSel = el.dataset.pmid; pmRenderList(); };
+      });
+      box.querySelectorAll('[data-pmdel]').forEach(b => {
+        b.onclick = async (ev) => {
+          ev.stopPropagation();
+          if (!confirm('从音乐库删除这首？正在用它的场景会改回跟随全部。')) return;
+          await apiJson('/vr/api/musiclib/delete', { id: b.dataset.pmdel });
+          if (pmSel === b.dataset.pmdel) pmSel = null;
+          await edRefresh(); panelMusic();
+        };
+      });
+      async function pmUploadFile(f) {
+        if (!f) return;
+        msg('上传中…');
+        const fd = new FormData(); fd.append('file', f);
+        try {
+          const r = await api('/vr/api/musiclib/upload', { method: 'POST', body: fd });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || '上传失败');
+          pmSel = d.entry.id;
+          await edRefresh(); panelMusic(); msg('✅ 已加入音乐库，点「应用于全部场景」或「应用于当前场景」启用。');
+        } catch (e) { msg('失败：' + e.message); }
+      }
+      const drop = $('pm-drop');
+      if (drop) {
+        drop.onclick = () => $('pm-file').click();
+        drop.ondragover = (ev) => { ev.preventDefault(); drop.style.background = 'rgba(216,178,106,.12)'; };
+        drop.ondragleave = () => { drop.style.background = ''; };
+        drop.ondrop = (ev) => { ev.preventDefault(); drop.style.background = ''; pmUploadFile(ev.dataTransfer.files[0]); };
+      }
+      const file = $('pm-file');
+      if (file) file.onchange = () => pmUploadFile(file.files[0]);
+    }
+    body.querySelectorAll('.pm-tab').forEach(t => { t.onclick = () => { pmTab = t.dataset.pmtab; panelMusic(); }; });
+    $('pm-apply-all').onclick = async () => {
+      if (!pmSel) { msg('先在列表里点选一首。'); return; }
+      await apiJson('/vr/api/work/music-apply', { work_id: edWork.id, lib_id: pmSel, scope: 'all' });
+      await edRefresh(); panelMusic(); msg('✅ 已应用到全部场景。');
+    };
+    $('pm-apply-scene').onclick = async () => {
+      if (!pmSel) { msg('先在列表里点选一首。'); return; }
+      if (!edSceneId) { msg('先选一个场景。'); return; }
+      await apiJson('/vr/api/work/music-apply', { work_id: edWork.id, lib_id: pmSel, scope: 'scene', scene_id: edSceneId });
+      await edRefresh(); panelMusic(); msg('✅ 已应用到当前场景。');
+    };
+    $('pm-clear-all').onclick = async () => {
+      await apiJson('/vr/api/work/music-apply', { work_id: edWork.id, lib_id: null, scope: 'all' });
+      await edRefresh(); panelMusic(); msg('✅ 全部场景已静音。');
+    };
+    $('pm-clear-scene').onclick = async () => {
+      if (!edSceneId) { msg('先选一个场景。'); return; }
+      await apiJson('/vr/api/work/music-apply', { work_id: edWork.id, lib_id: null, scope: 'scene', scene_id: edSceneId });
+      await edRefresh(); panelMusic(); msg('✅ 当前场景已静音。');
+    };
+    pmRenderList();
+  }
+  async function panelXlink() {
+    const body = $('ed-panel-body');
+    body.innerHTML = '<div class="msg">生成一条限时链接发给客户，到期自动打不开（普通分享链接不受影响）。</div>'
+      + '<div style="display:flex;gap:8px;margin:12px 0"><button class="vbtn" data-xh="1">1 小时</button><button class="vbtn" data-xh="24">24 小时</button><button class="vbtn" data-xh="168">7 天</button></div>'
+      + '<div id="px-out"></div><div class="sec-t" style="margin-top:14px">已生成的（未过期）</div><div id="px-list"></div>';
+    const renderList = async () => {
+      const d = await apiJson('/vr/api/work/xlink-list', { id: edWork.id });
+      $('px-list').innerHTML = d.links.length ? d.links.map(x => {
+        const e = new Date(x.exp * 1000);
+        return '<div class="prow"><span>/x/' + x.code + '<br><span class="r">到期：' + (e.getMonth() + 1) + '/' + e.getDate() + ' ' + String(e.getHours()).padStart(2, '0') + ':' + String(e.getMinutes()).padStart(2, '0') + '</span></span><button class="vbtn" data-xrev="' + x.code + '">撤销</button></div>';
+      }).join('') : '<div class="msg">暂无。</div>';
+      body.querySelectorAll('[data-xrev]').forEach(b => b.onclick = async () => { await apiJson('/vr/api/work/xlink-revoke', { code: b.getAttribute('data-xrev') }); renderList(); });
+    };
+    renderList();
+    body.querySelectorAll('[data-xh]').forEach(b => b.onclick = async () => {
+      const d = await apiJson('/vr/api/work/xlink', { id: edWork.id, hours: parseFloat(b.getAttribute('data-xh')) });
+      const url = 'https://example.com/x/' + d.code;
+      $('px-out').innerHTML = '<div class="prow"><span style="word-break:break-all">' + url + '</span><button class="vbtn" id="px-copy">复制</button></div>';
+      $('px-copy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('px-copy').textContent = '✅ 已复制'; } catch (e) { prompt('复制这条链接：', url); } };
+      renderList();
+    });
+  }
+  function panelRename() {
+    const body = $('ed-panel-body');
+    body.innerHTML = '<input type="text" id="pr-name" value="' + edWork.title.replace(/"/g, '&quot;') + '"><button class="btn" id="pr-save" style="width:100%">保存新名称</button>';
+    $('pr-save').onclick = async () => {
+      const v = $('pr-name').value.trim();
+      if (!v) return;
+      await apiJson('/vr/api/work/update', { id: edWork.id, title: v });
+      await edRefresh(); updateEdHead();
+      $('ed-panel').classList.add('hide');
+    };
+  }
+  function panelGroup() {
+    const body = $('ed-panel-body');
+    body.innerHTML = state.groups.length ? state.groups.map(g => '<div class="prow"><span>' + g.name.replace(/</g, '&lt;') + (edWork.group === g.id ? '（当前）' : '') + '</span><button class="vbtn" data-grp="' + g.id + '">换到这组</button></div>').join('') : '<div class="msg">还没有分组，先在作品列表页建分组。</div>';
+    body.querySelectorAll('[data-grp]').forEach(b => b.onclick = async () => {
+      await apiJson('/vr/api/work/update', { id: edWork.id, group: b.getAttribute('data-grp') });
+      await edRefresh(); panelGroup();
+    });
+  }
+  function panelPassword() {
+    const body = $('ed-panel-body');
+    body.innerHTML = '<div class="msg">观看密码：客户每次打开都要输（你定的规矩，防链接外流）。</div><input type="text" id="pp-pw" placeholder="输入新密码"><button class="btn" id="pp-set" style="width:100%">设置密码</button><button class="btn danger" id="pp-clear" style="width:100%;margin-top:10px">清除密码（谁都能看）</button><div class="msg" id="pp-msg"></div>';
+    $('pp-set').onclick = async () => {
+      const v = $('pp-pw').value.trim();
+      if (!v) { $('pp-msg').textContent = '先输入密码。'; return; }
+      await apiJson('/vr/api/work/update', { id: edWork.id, view_password: v });
+      $('pp-msg').textContent = '✅ 已设置，客户每次打开都要输这个密码。';
+    };
+    $('pp-clear').onclick = async () => {
+      await apiJson('/vr/api/work/update', { id: edWork.id, view_password: '' });
+      $('pp-msg').textContent = '✅ 已清除，现在谁有链接都能看。';
+    };
+  }
+
+  function panelClient() {
+    const body = $('ed-panel-body');
+    const cu = edWork.client || {};
+    const q = (s) => String(s == null ? '' : s).replace(/"/g, '&quot;');
+    body.innerHTML =
+      '<div class="msg">这个作品登记的客户，统计页里能按客户查浏览记录、直接拨打电话。</div>' +
+      '<div class="msg" style="margin-top:8px">客户姓名</div><input type="text" id="pc-name" value="' + q(cu.name) + '" placeholder="比如：刘先生">' +
+      '<div class="msg" style="margin-top:8px">联系方式（手机号 / 微信号）</div><input type="text" id="pc-contact" value="' + q(cu.contact) + '" placeholder="比如：138xxxxxxxx">' +
+      '<div class="msg" style="margin-top:8px">备注</div><input type="text" id="pc-note" value="' + q(cu.note) + '" placeholder="可留空">' +
+      '<button class="btn" id="pc-save" style="width:100%;margin-top:12px">保存客户信息</button>' +
+      '<div class="msg" id="pc-msg"></div>' +
+      '<div class="msg" style="margin-top:10px">客户 Logo 在作品列表的「客户信息」里换，这里只改文字。</div>';
+    $('pc-save').onclick = async () => {
+      await apiJson('/vr/api/work/update', { id: edWork.id, client: { name: $('pc-name').value.trim(), contact: $('pc-contact').value.trim(), note: $('pc-note').value.trim() } });
+      await edRefresh();
+      $('pc-msg').textContent = '✅ 已保存';
+    };
+  }
+
+  // ---------- 客户信息编辑 ----------
+  let clWork = null;
+  function openClientEditor(w) {
+    clWork = w;
+    const cu = w.client || {};
+    $('cl-work').textContent = '作品：' + w.title;
+    $('cl-name').value = cu.name || '';
+    $('cl-contact').value = cu.contact || '';
+    $('cl-note').value = cu.note || '';
+    $('cl-msg').textContent = '';
+    clLogoRefresh();
+    showView('view-client');
+  }
+  function clLogoRefresh() {
+    if (clWork && clWork.logo) {
+      $('cl-logo-prev').src = '/vr/p/' + clWork.logo + '?v=' + Date.now();
+      $('cl-logo-prev').classList.remove('hide');
+      $('cl-logo-del').classList.remove('hide');
+    } else {
+      $('cl-logo-prev').classList.add('hide');
+      $('cl-logo-del').classList.add('hide');
+    }
+  }
+  $('cl-back').onclick = () => goBack();
+  $('cl-logo-pick').onclick = () => $('cl-logo-file').click();
+  $('cl-logo-file').onchange = async ev => {
+    const f = ev.target.files[0]; ev.target.value = '';
+    if (!f || !clWork) return;
+    $('cl-msg').textContent = 'Logo 上传中…';
+    try {
+      const fd = new FormData();
+      fd.append('work_id', clWork.id);
+      fd.append('file', f);
+      const r = await api('/vr/api/work/logo', { method: 'POST', body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) { await loadState(); const w2 = state.works.find(x => x.id === clWork.id); if (w2) clWork = w2; clLogoRefresh(); $('cl-msg').textContent = '✅ Logo 已更新'; }
+      else $('cl-msg').textContent = '⚠️ ' + (d.error || 'Logo 上传失败');
+    } catch (e) { $('cl-msg').textContent = '⚠️ 网络中断，Logo 没传上'; }
+  };
+  $('cl-logo-del').onclick = async () => {
+    if (!clWork || !confirm('删掉这个作品的 Logo？')) return;
+    await apiJson('/vr/api/work/update', { id: clWork.id, logo: null });
+    clWork.logo = null;
+    clLogoRefresh();
+    $('cl-msg').textContent = '✅ Logo 已删除';
+  };
+  $('cl-save').onclick = async () => {
+    if (!clWork) return;
+    await apiJson('/vr/api/work/update', { id: clWork.id, client: { name: $('cl-name').value.trim(), contact: $('cl-contact').value.trim(), note: $('cl-note').value.trim() } });
+    $('cl-msg').textContent = '✅ 已保存';
+    setTimeout(() => goBack(), 450);
+  };
+
+  // ---------- AI 管家 ----------
+  let aiHistory = [];
+  function enterAI() {
+    showView('view-ai');
+    if (!$('ai-msgs').children.length) aiBubble('ai', '主人好，我是点景的 AI 管家。合成作品点「⚡ 一键合成」，把图拖进去排队、点开始合成就行；作品名、客户信息、Logo 这些细节不用填表，直接在下面跟我说，我来记。平时改主页资料、给作品设密码、查客户、拿反馈链接，也都一句话的事。');
+  }
+  function aiBubble(who, text, links) {
+    const d = document.createElement('div');
+    d.className = 'abub ' + who;
+    d.textContent = text;
+    $('ai-msgs').appendChild(d);
+    (links || []).forEach(l => {
+      const b = document.createElement('button');
+      b.className = 'btn sm blue'; b.style.marginTop = '2px';
+      const label = '🔗 复制《' + l.title + '》反馈链接';
+      b.textContent = label;
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(l.url); b.textContent = '✅ 已复制'; }
+        catch (e) { prompt('复制链接：', l.url); }
+        setTimeout(() => b.textContent = label, 1600);
+      };
+      $('ai-msgs').appendChild(b);
+    });
+    $('ai-msgs').scrollTop = $('ai-msgs').scrollHeight;
+  }
+  async function aiSend(text) {
+    const t = (text !== undefined ? text : $('ai-input').value).trim();
+    if (!t) return;
+    $('ai-input').value = '';
+    aiBubble('me', t);
+    aiHistory.push({ role: 'user', content: t });
+    $('ai-msg').textContent = '管家思考中…';
+    try {
+      const r = await apiJson('/vr/api/ai/chat', { messages: aiHistory });
+      aiHistory.push({ role: 'assistant', content: r.reply });
+      aiBubble('ai', r.reply, r.links);
+    } catch (e) { aiBubble('ai', '刚才没连上，再试一次。'); }
+    $('ai-msg').textContent = '';
+  }
+  $('ai-send').onclick = () => aiSend();
+  $('ai-input').addEventListener('keydown', e => { if (e.key === 'Enter') aiSend(); });
+  $('ai-back').onclick = () => goBack();
+  $('pc-ai').onclick = () => enterAI();
+  $('ai-chip-stats').onclick = () => aiSend('看看我的数据');
+  $('ai-chip-clients').onclick = () => aiSend('把我的客户名单列一下');
+  $('ai-chip-link').onclick = () => aiSend('把我最新作品的反馈链接给我');
+  let aiStaged = [];
+  function classifyRole(f, w, hgt) {
+    if (/logo/i.test(f.name)) return 'logo';
+    const r = w / Math.max(1, hgt);
+    return (r >= 1.7 && r <= 2.4) ? 'scene' : 'logo';
+  }
+  function renderAiStage() {
+    const box = $('ai-stage-list'); box.innerHTML = '';
+    aiStaged.forEach((it, i) => {
+      const d = document.createElement('div'); d.className = 'as-item';
+      const im = document.createElement('img'); im.src = URL.createObjectURL(it.file);
+      const bd = document.createElement('div');
+      bd.className = 'as-badge ' + it.role;
+      bd.textContent = it.role === 'logo' ? 'LOGO' : '全景';
+      const an = document.createElement('div'); an.className = 'an'; an.textContent = (i + 1) + '. ' + it.file.name;
+      const ax = document.createElement('button'); ax.className = 'ax'; ax.textContent = '✕';
+      ax.onclick = ev => { ev.stopPropagation(); aiStaged.splice(i, 1); renderAiStage(); };
+      d.title = '点一下切换：全景 / LOGO';
+      d.onclick = () => { it.role = it.role === 'logo' ? 'scene' : 'logo'; renderAiStage(); };
+      d.append(im, bd, an, ax);
+      box.appendChild(d);
+    });
+    const ns = aiStaged.filter(x => x.role === 'scene').length;
+    const nl = aiStaged.filter(x => x.role === 'logo').length;
+    $('ai-stage-go').textContent = aiStaged.length ? '✅ 开始合成（' + ns + ' 张全景' + (nl ? ' + Logo' : '') + '）' : '✅ 开始合成';
+  }
+  async function aiStageFiles(files) {
+    const imgs = Array.from(files || []).filter(f => f.type.startsWith('image/'));
+    if (!imgs.length) return;
+    for (const f of imgs) {
+      const role = await new Promise(res => {
+        const u = URL.createObjectURL(f);
+        const im = new Image();
+        im.onload = () => { const r = classifyRole(f, im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(u); res(r); };
+        im.onerror = () => { URL.revokeObjectURL(u); res('scene'); };
+        im.src = u;
+      });
+      aiStaged.push({ file: f, role });
+    }
+    $('ai-stage').classList.remove('hide');
+    renderAiStage();
+  }
+  $('ai-chip-compose').onclick = () => {
+    $('ai-stage').classList.toggle('hide');
+    if (!$('ai-stage').classList.contains('hide')) $('ai-stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  $('ai-drop').onclick = () => $('ai-file').click();
+  $('ai-drop').addEventListener('dragover', e => { e.preventDefault(); $('ai-drop').classList.add('over'); });
+  $('ai-drop').addEventListener('dragleave', () => $('ai-drop').classList.remove('over'));
+  $('ai-drop').addEventListener('drop', e => { e.preventDefault(); $('ai-drop').classList.remove('over'); aiStageFiles(e.dataTransfer.files); });
+  $('ai-stage-cancel').onclick = () => $('ai-stage').classList.add('hide');
+  $('ai-stage-go').onclick = async () => {
+    const scenes = aiStaged.filter(x => x.role === 'scene');
+    const logos = aiStaged.filter(x => x.role === 'logo');
+    if (!scenes.length) { $('ai-msg').textContent = '队列里没有全景图（宽高约 2:1 的图），先拖全景图进来。'; return; }
+    const files = scenes.map(x => x.file);
+    const logoFile = logos.length ? logos[0].file : null;
+    $('ai-stage-go').disabled = true;
+    try {
+      const now = new Date();
+      const title = '作品 ' + now.toLocaleDateString('zh-CN') + ' ' + now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+      aiBubble('me', '（一键合成：' + files.length + ' 张全景' + (logoFile ? ' + 1 张 Logo' : '') + '）');
+      const d = await apiJson('/vr/api/work/create', { title, group: 'default' });
+      for (let i = 0; i < files.length; i++) {
+        $('ai-msg').textContent = '正在上传第 ' + (i + 1) + '/' + files.length + ' 张…';
+        const fd = new FormData();
+        fd.append('work_id', d.work.id);
+        fd.append('name', '场景 ' + (i + 1));
+        fd.append('file', files[i]);
+        const r = await api('/vr/api/scene/add', { method: 'POST', body: fd });
+        if (!r.ok) throw new Error('upload');
+      }
+      let logoNote = '';
+      if (logoFile) {
+        $('ai-msg').textContent = '正在挂 Logo…';
+        const lfd = new FormData();
+        lfd.append('work_id', d.work.id);
+        lfd.append('file', logoFile);
+        const lr = await api('/vr/api/work/logo', { method: 'POST', body: lfd });
+        logoNote = lr.ok ? '，Logo 已自动挂上' : '（Logo 没挂上，回头在作品里补）';
+      }
+      aiStaged = []; renderAiStage();
+      $('ai-stage').classList.add('hide');
+      await loadState();
+      aiBubble('ai', '合成好了！《' + title + '》共 ' + files.length + ' 个场景' + logoNote + '，已上主页展示。项目名、客户名和电话直接在下面发给我（一句话一起发也行），我记到这个作品上；反馈链接点下面按钮复制。', [{ title, url: shareLink(d.work) }]);
+      aiHistory.push({ role: 'assistant', content: '已一键合成作品《' + title + '》(id:' + d.work.id + '，' + files.length + ' 个场景)，反馈链接已生成。之后主人报的项目名、客户姓名、电话，默认都记到这个作品上。' });
+    } catch (e) { aiBubble('ai', '合成没成功，可能有图太大了，删掉那张再试。'); }
+    $('ai-stage-go').disabled = false;
+    $('ai-msg').textContent = '';
+  };
+  $('ai-file').onchange = ev => {
+    aiStageFiles(ev.target.files);
+    ev.target.value = '';
+  };
+
+  $('nav-back').onclick = () => navGo(-1);
+  $('nav-fwd').onclick = () => navGo(1);
+
+  // ---------- 登录 ----------
+  $('dologin').onclick = async () => {
+    $('loginmsg').textContent = '';
+    const r = await fetch('/vr/api/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
+    if (r.ok) { $('pw').value = ''; enterHome(); }
+    else $('loginmsg').textContent = '密码不对，再试一次。';
+  };
+  $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('dologin').click(); });
+  $('logout').onclick = async () => { await api('/vr/api/logout', { method: 'POST' }); location.reload(); };
+
+  enterHome().catch(() => showView('login'));
+</script>
+
+<script type="importmap">
+{ "imports": { "three": "/vr/lib/three.module.js", "@photo-sphere-viewer/core": "/vr/lib/psv-core.module.js" } }
+</script>
+<script type="module">
+  import { Viewer } from '@photo-sphere-viewer/core';
+  import * as THREE from 'three';
+  let v = null, dots = [], hsList = [], curFile = null;
+  const hv = new THREE.Vector3(), cv = new THREE.Vector3();
+  const ICON_PATHS = {
+    up: '<path d="M12 20V6M6 11l6-6 6 6"/>',
+    left: '<path d="M20 12H6M11 6l-6 6 6 6"/>',
+    right: '<path d="M4 12h14M13 6l6 6-6 6"/>',
+    down: '<path d="M12 4v14M6 13l6 6 6-6"/>',
+    dot: '<circle cx="12" cy="12" r="4.5"/>',
+    ring: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8"/>',
+    hand: '<path d="M5.5 3.8l6.3 16 2.2-6.6 6.3-2z"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/>',
+    info: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5"/><path d="M12 7.6v.4"/>',
+    star: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/>'
+  };
+  function iconSvg(k, px) { return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (ICON_PATHS[k] || ICON_PATHS.up) + '</svg>'; }
+  function renderDots() {
+    const L = document.getElementById('ed-hs');
+    L.innerHTML = '';
+    dots = [];
+    (hsList || []).forEach(hs => {
+      const sz = Math.max(0.6, Math.min(1.8, hs.size || 1));
+      const d = document.createElement('div');
+      d.className = 'ed-dot';
+      d.style.display = 'none';
+      d.style.touchAction = 'none';
+      const showLb = hs.showLabel !== false && hs.label;
+      d.innerHTML = (showLb ? '<div class="lb"></div>' : '') + '<div class="ic"></div>';
+      const ic = d.querySelector('.ic');
+      ic.innerHTML = iconSvg(hs.icon, Math.round(19 * sz));
+      ic.style.width = Math.round(38 * sz) + 'px';
+      ic.style.height = Math.round(38 * sz) + 'px';
+      ic.style.fontSize = Math.round(18 * sz) + 'px';
+      if (showLb) d.querySelector('.lb').textContent = hs.label;
+      d.style.pointerEvents = (hs.id === window.__edDragId) ? 'auto' : 'none';
+      const dt = { el: d, yaw: hs.yaw, pitch: hs.pitch, id: hs.id };
+      d.addEventListener('pointerdown', (ev) => startDrag(ev, dt));
+      L.appendChild(d);
+      dots.push(dt);
+    });
+    positionDots();
+  }
+  let drag = null;
+  function startDrag(ev, dt) {
+    if (dt.id !== window.__edDragId) return;
+    ev.preventDefault(); ev.stopPropagation();
+    drag = { dt, x0: ev.clientX, y0: ev.clientY, moved: false };
+    window.addEventListener('pointermove', dragMove);
+    window.addEventListener('pointerup', dragEnd, { once: true });
+  }
+  function dragMove(ev) {
+    if (!drag || !v) return;
+    if (Math.abs(ev.clientX - drag.x0) + Math.abs(ev.clientY - drag.y0) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    const r = document.getElementById('ed-stage').getBoundingClientRect();
+    try {
+      const sph = v.dataHelper.viewerCoordsToSphericalCoords({ x: ev.clientX - r.left, y: ev.clientY - r.top });
+      drag.dt.yaw = sph.yaw;
+      drag.dt.pitch = Math.max(-1.45, Math.min(1.45, sph.pitch));
+      positionDots();
+    } catch (e) {}
+  }
+  function dragEnd() {
+    window.removeEventListener('pointermove', dragMove);
+    if (!drag) return;
+    const { dt, moved } = drag;
+    drag = null;
+    if (moved) { if (window.__edDotMoved) window.__edDotMoved(dt.id, dt.yaw, dt.pitch); }
+    else if (window.__edDotClick) window.__edDotClick(dt.id);
+  }
+  function positionDots() {
+    if (!v || !v.dataHelper || !dots.length) return;
+    try {
+      v.dataHelper.sphericalCoordsToVector3(v.getPosition(), cv);
+      cv.normalize();
+      dots.forEach(dt => {
+        dt.el.classList.toggle('sel', window.__edSelHs === dt.id);
+        v.dataHelper.sphericalCoordsToVector3({ yaw: dt.yaw, pitch: dt.pitch }, hv);
+        if (hv.clone().normalize().dot(cv) <= 0.02) { dt.el.style.display = 'none'; return; }
+        const c = v.dataHelper.vector3ToViewerCoords(hv);
+        dt.el.style.display = '';
+        dt.el.style.transform = 'translate(' + c.x + 'px,' + c.y + 'px) translate(-50%,-100%)';
+      });
+    } catch (e) {}
+  }
+  let edForceFullOnce = null;
+  window.__edShow = function (work, sc) {
+    if (v) { try { v.destroy(); } catch (e) {} v = null; }
+    const ld = document.getElementById('ed-loading');
+    if (!sc) { hsList = []; renderDots(); return; }
+    curFile = sc.file;
+    const full = '/vr/p/' + sc.file;
+    const prev = sc.file.replace(/\.(jpg|jpeg|png)$/i, '.prev.jpg');
+    let first = prev !== sc.file ? '/vr/p/' + prev : full;
+    if (edForceFullOnce === sc.file) { first = full; edForceFullOnce = null; }
+    if (ld) ld.classList.remove('hide');
+    v = new Viewer({ container: document.querySelector('#ed-pano'), panorama: first, navbar: false, caption: '', loadingTxt: '加载中…', mousewheelCtrlKey: false, defaultZoomLvl: 50, minFov: 45, maxFov: 110 });
+    let readyOk = false;
+    v.addEventListener('ready', () => { readyOk = true; if (ld) ld.classList.add('hide'); positionDots(); }, { once: true });
+    if (first !== full) {
+      const myFile = sc.file;
+      setTimeout(() => {
+        if (!readyOk && curFile === myFile) { edForceFullOnce = myFile; window.__edShow(null, sc); }
+      }, 12000);
+    }
+    v.addEventListener('position-updated', positionDots);
+    v.addEventListener('zoom-updated', positionDots);
+    renderDots();
+    if (first !== full) {
+      const pre = new Image();
+      pre.onload = () => {
+        if (!v || curFile !== sc.file) return;
+        let pos = null;
+        try { pos = v.getPosition(); } catch (e) {}
+        v.setPanorama(full, { transition: false, position: pos }).catch(() => {});
+      };
+      pre.src = full;
+    }
+  };
+  window.__edSetHotspots = function (list) { hsList = JSON.parse(JSON.stringify(list || [])); renderDots(); };
+  window.__edSetDrag = function (id) { window.__edDragId = id || null; dots.forEach(function (dt) { dt.el.style.pointerEvents = (dt.id === window.__edDragId) ? 'auto' : 'none'; }); };
+  window.__edPos = function () { try { return v ? v.getPosition() : null; } catch (e) { return null; } };
+  window.__edZoom = function (delta) { try { if (v) v.zoom(Math.max(0, Math.min(100, v.getZoomLevel() + delta))); } catch (e) {} };
+  window.__edRefreshDots = function () { positionDots(); };
+</script>
+</body>
+</html>
